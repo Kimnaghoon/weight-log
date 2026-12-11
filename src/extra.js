@@ -55,20 +55,23 @@ views.food=()=>{
  <p class="note" style="margin-top:14px">음식 영양성분: 식품의약품안전처 식품영양성분 데이터베이스(공공데이터포털). 외식·가공식품은 업체 제공 값이에요.</p>
  ${foodPick!==null||manual?'':''}`};
 const foodPanel=()=>{const box=document.getElementById('fpanel')||Object.assign(document.createElement('div'),{id:'fpanel',className:'rawbox'});box.setAttribute('role','dialog');document.body.appendChild(box);
- const close=()=>{box.style.display='none';document.body.style.overflow='';foodPick=null;manual=false};
+ const close=()=>{box.style.display='none';document.body.style.overflow='';foodPick=null;manual=false;fcState=null};
  const draw=()=>{let h=`<button class="btn" id="fp-x">← 닫기</button><h2 style="margin:14px 0 6px">${esc(foodMeal)}에 추가</h2>`;
   if(manual){h+=`<div class="grid2"><label class="f" style="grid-column:1/-1">음식 이름<input id="m-n"></label><label class="f">칼로리 (kcal)<input id="m-k" type="number" inputmode="decimal"></label><label class="f">단백질 (g)<input id="m-p" type="number" inputmode="decimal"></label><label class="f">탄수화물 (g)<input id="m-c" type="number" inputmode="decimal"></label><label class="f">지방 (g)<input id="m-f" type="number" inputmode="decimal"></label></div><p></p><button class="btn pri blk" id="m-add">추가</button>`}
   else if(foodPick!==null){const x=FOOD[foodPick];const u=x[3];const sv=servOf(x);h+=`<div class="card"><b>${esc(x[0])}</b><p class="sm mute">${esc(SRC[x[1]])}${x[2]?' · '+esc(x[2]):''}${x[12]?' · '+esc(x[12]):''}</p><p class="sm num">100${u}당 ${x[4]}kcal · 탄 ${x[7]??'–'}g · 단 ${x[5]??'–'}g · 지 ${x[6]??'–'}g${x[10]?' · 1회 '+esc(x[10]):''}</p>
    <label class="f">먹은 양 (${u})<input id="fp-a" type="number" inputmode="decimal" value="${sv}"></label><div class="seg" style="margin-top:8px">${[.5,1,1.5,2].map(m=>`<button data-fpm="${m*sv}">${m===1?'1회':m+'배'} (${Math.round(m*sv)}${u})</button>`).join('')}</div><p></p><button class="btn pri blk" id="fp-add">추가</button><p></p><button class="btn blk" id="fp-back">다른 음식 찾기</button></div>`}
-  else{const res=FOOD?searchFood(foodQ):[];const rec=recentFoods();h+=`<label class="f">음식 검색<input id="fp-q" value="${esc(foodQ)}" placeholder="예: 닭가슴살, 김치찌개, 편의점 도시락" autocomplete="off"></label>
+  else{const res=FOOD?searchFood(foodQ):[];const rec=recentFoods();h+=`<button class="btn blk" id="fc-go">사진으로 음식 찾기</button><input type="file" id="fc-file" accept="image/*" hidden>${fcState?(fcState.busy?'<p class="sm mute">사진을 보는 중이에요… 처음 한 번은 인식 모델(약 34MB)을 받느라 시간이 걸려요.</p>':fcState.err?`<p class="sm">${esc(fcState.err)}</p>`:`<p class="sm mute" style="margin-top:10px">사진으로 추정한 후보예요. 맞는 음식을 누르면 칼로리를 찾아 드려요. 양은 다음 화면에서 조절하세요.</p><div class="row" style="flex-wrap:wrap;gap:6px">${fcState.res.map((r,j)=>`<button class="btn sm${j?'':' pri'}" data-fcq="${j}">${esc(r.n)}</button>`).join('')}</div>`):''}<p></p><label class="f">음식 검색<input id="fp-q" value="${esc(foodQ)}" placeholder="예: 닭가슴살, 김치찌개, 편의점 도시락" autocomplete="off"></label>
    ${FOOD?'':'<p class="mute sm">음식 데이터를 불러오는 중… (처음 한 번만 몇 초 걸려요)</p>'}
    <div id="fp-res">${foodQ?res.map(i=>{const x=FOOD[i];return`<button class="fr" data-fpi="${i}"><b>${esc(x[0])}</b><span class="sm mute">${esc(SRC[x[1]])}${x[2]?' · '+esc(x[2]):''} · 100${x[3]} ${x[4]}kcal · 단 ${x[5]??'–'}g</span></button>`}).join('')||'<p class="mute sm">찾는 음식이 없어요. 띄어쓰기를 바꾸거나 직접 입력하세요.</p>':(rec.length?`<p class="sm mute">최근 먹은 음식</p>${rec.map((x,j)=>`<button class="fr" data-frec="${j}"><b>${esc(x.n)}</b><span class="sm mute num">${r1(x.amt)}${esc(x.unit)} · ${Math.round(x.kcal)}kcal</span></button>`).join('')}`:'')}</div>
    <p></p><button class="btn blk" id="fp-manual">직접 입력</button>`}
   box.innerHTML=h;box.style.display='block';document.body.style.overflow='hidden';
   box.querySelector('#fp-x').onclick=close;
-  const q=box.querySelector('#fp-q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{foodQ=q.value;draw()},200)}}
+  const ff=box.querySelector('#fc-file');if(ff)ff.onchange=async()=>{const f=ff.files[0];if(!f)return;fcState={busy:true};draw();try{fcState={res:await fcRun(f)}}catch(e){fcState={err:'사진을 읽지 못했어요. 검색으로 찾아 주세요. ('+String(e&&e.message||e).slice(0,80)+')'}}draw()};
+  const q=box.querySelector('#fp-q');if(q){if(!fcState){q.focus();q.setSelectionRange(q.value.length,q.value.length)}let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{foodQ=q.value;fcState=fcState&&fcState.busy?fcState:null;draw()},200)}}
   box.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const ds=b.dataset;
    if(ds.fpi!==undefined){foodPick=+ds.fpi;return draw()}
+   if(b.id==='fc-go')return box.querySelector('#fc-file').click();
+   if(ds.fcq!==undefined){foodQ=fcState.res[+ds.fcq].q;fcState=null;return draw()}
    if(ds.frec!==undefined){const x=recentFoods()[+ds.frec];const d=dayOfD(foodDate);d.items.push({...x,id:'f'+Date.now(),meal:foodMeal});saveDay(foodDate);close();return render()}
    if(ds.fpm){box.querySelector('#fp-a').value=Math.round(+ds.fpm);return}
    if(b.id==='fp-back'){foodPick=null;return draw()}
@@ -133,6 +136,21 @@ const ocrImage=async file=>{if(!window.Tesseract){await new Promise((ok,no)=>{co
  outs.sort((x,y)=>y[0]-x[0]);return outs.map(x=>x[1]).join('\n')};
 // 긴 변을 side 픽셀로 맞추고 흑백으로 바꿈
 const prepImg=async(file,side)=>{try{const bmp=await createImageBitmap(file);const k=side/Math.max(bmp.width,bmp.height);const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){a[i]=a[i+1]=a[i+2]=.299*a[i]+.587*a[i+1]+.114*a[i+2]}x.putImageData(d,0,0);return c}catch(e){return file}};
+
+// ---------- food photo (on-device, free) ----------
+let fcP=null,fcState=null;
+const fcLoad=()=>fcP||(fcP=(async()=>{const base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
+ if(!window.ort)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/ort/ort.wasm.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ ort.env.wasm.wasmPaths=base+'vendor/ort/';ort.env.wasm.numThreads=1;
+ const [sess,C]=await Promise.all([ort.InferenceSession.create(base+'vendor/foodclip/vision_fp16.onnx',{executionProviders:['wasm']}),fetch('data/foodclip.json').then(r=>r.json())]);
+ const raw=atob(C.q);const Q=new Int8Array(raw.length);for(let i=0;i<raw.length;i++)Q[i]=(raw.charCodeAt(i)<<24)>>24;
+ return{sess,C,Q}})().catch(e=>{fcP=null;throw e}));
+// 사진을 짧은 변 256px로 줄이고 가운데를 잘라 모델에 넣은 뒤, 음식별 기준 벡터와 비교
+const fcRun=async file=>{const{sess,C,Q}=await fcLoad();const bmp=await createImageBitmap(file);const S=256,k=S/Math.min(bmp.width,bmp.height),w=bmp.width*k,h=bmp.height*k;
+ const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,(S-w)/2,(S-h)/2,w,h);
+ const d=x.getImageData(0,0,S,S).data,N=S*S,px=new Float32Array(3*N);for(let i=0;i<N;i++){px[i]=d[i*4]/255;px[N+i]=d[i*4+1]/255;px[2*N+i]=d[i*4+2]/255}
+ const out=await sess.run({pixel_values:new ort.Tensor('float32',px,[1,3,S,S])});const e=out.image_embeds.data;let nn=0;for(const v of e)nn+=v*v;nn=Math.sqrt(nn);
+ const D=C.dim;return C.names.map((n,j)=>{let s=0;for(let t=0;t<D;t++)s+=Q[j*D+t]*e[t];return{n,q:C.qs[j],s:s*C.scale[j]/nn*C.A[j]+C.B[j]}}).sort((a,b)=>b.s-a.s).slice(0,6)};
 
 // ---------- social ----------
 let socTab='friends',peer=null,peerData=null,inbox={req:[],friends:[],coachOf:[],members:[],assign:[],chs:[]},chBoard=null,chSort='att',myComments={};
