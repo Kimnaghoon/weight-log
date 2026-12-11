@@ -12,6 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="supabase.js"></script>
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -349,10 +351,10 @@ history(){
  <h3>종목별 최고 기록</h3><div class="scroll"><table><thead><tr><th>종목</th><th class="r">최고 무게</th><th class="r">추정 1RM</th></tr></thead><tbody>${best.map(([n,b,bw])=>`<tr><td>${n}</td><td class="r num">${bw?fmt(bw)+'kg':'–'}</td><td class="r num">${b?fmt(Math.round(b*10)/10)+'kg':'–'}</td></tr>`).join('')}</tbody></table></div>
  <h3>운동 일지</h3>${real.length?real.map(s=>`<div class="hist"><div class="exh"><b>${esc(s.title)}</b><span class="mute sm num">${esc(s.date)}</span></div><p class="sm mute num">${s.ex.map(e=>esc(e.n)+' '+e.sets.length+'세트 · 최고 '+fmt(Math.max(...e.sets.map(t=>+t.w||0)))+'kg').join(' / ')}</p><p class="sm num">볼륨 ${Math.round(vol(s)).toLocaleString()}kg ${(s.prs||[]).length?'<span class="pr">· PR '+s.prs.length+'</span>':''} <button class="x" data-del="${esc(s.id)}" aria-label="삭제" title="삭제">×</button></p>${s.fb?`<p class="sm mute num">세션 RPE ${s.fb.srpe||'–'} · ${s.fb.dur||s.dur||'–'}분 · 근육통 ${s.fb.sore??'–'}${(s.fb.parts||[]).length?' ('+esc(s.fb.parts.join(','))+')':''} · 컨디션 ${s.fb.cond||'–'}${s.fb.note?' · '+esc(s.fb.note):''}</p>`:''}${s.sample?'':`<button class="btn sm" data-fbedit="${esc(s.id)}" style="min-height:36px">${s.fb?'피드백 수정':'피드백 남기기'}</button>`}</div>`).join(''):'<p class="mute">아직 기록이 없어요.</p>'}`},
 me(){
- return`<h2>내 정보</h2><h3>1RM (kg)</h3><div class="grid2">${Object.entries(LIFTS).map(([k,v])=>`<label class="f">${v}<input type="number" inputmode="decimal" step="2.5" id="m-${k}" value="${profile.orm[k]}"></label>`).join('')}</div>
+ return`<h2>내 정보</h2>${acctView()}<h3>1RM (kg)</h3><div class="grid2">${Object.entries(LIFTS).map(([k,v])=>`<label class="f">${v}<input type="number" inputmode="decimal" step="2.5" id="m-${k}" value="${profile.orm[k]}"></label>`).join('')}</div>
  <h3>무게 설정</h3><div class="grid2"><label class="f">반올림 단위<select id="m-round">${[1,2.5,5].map(v=>`<option value="${v}"${profile.round==v?' selected':''}>${v}kg</option>`).join('')}</select></label><label class="f">바 무게<select id="m-bar">${[20,15,10].map(v=>`<option value="${v}"${profile.bar==v?' selected':''}>${v}kg</option>`).join('')}</select></label><label class="f">기본 휴식<select id="m-rest">${[60,90,120,180,240].map(v=>`<option value="${v}"${profile.rest==v?' selected':''}>${v/60}분</option>`).join('')}</select></label></div>
  <p></p><button class="btn pri blk" id="m-save">저장</button><p id="m-msg" class="note"></p>
- <h3>데이터 백업</h3><p class="sm mute">기록은 이 기기의 이 브라우저 안에만 저장돼요. 앱을 지우거나 브라우저 데이터를 지우면 사라지니, 가끔 백업 파일을 저장해 두세요. 다른 기기로 옮길 때도 이 파일을 불러오면 돼요.${(()=>{const t=ls.get('bk_lastbackup');return t?' 마지막 백업: '+esc(t)+'.':' 아직 백업한 적이 없어요.'})()}</p>
+ <h3>데이터 백업</h3><p class="sm mute">${uid?'기록은 계정에 저장돼요. 혹시 모르니 가끔 백업 파일도 저장해 두면 좋아요.':'기록은 이 기기의 이 브라우저 안에만 저장돼요. 앱을 지우거나 브라우저 데이터를 지우면 사라지니, 로그인하거나 가끔 백업 파일을 저장해 두세요.'}${(()=>{const t=ls.get('bk_lastbackup');return t?' 마지막 백업: '+esc(t)+'.':' 아직 백업한 적이 없어요.'})()}</p>
  <div class="row"><button class="btn pri" id="b-file">백업 파일 저장</button><label class="btn" style="cursor:pointer">백업 파일 불러오기<input type="file" id="b-open" accept=".json,application/json" hidden></label></div><p></p>
  <div class="row"><button class="btn" id="b-copy">백업 코드 복사</button><button class="btn" id="b-load">붙여넣은 코드 불러오기</button></div><p></p><textarea id="b-txt" aria-label="백업 코드" placeholder="백업 코드를 여기에 붙여넣기"></textarea><p id="b-msg" class="note"></p>`}
 };
@@ -530,8 +532,27 @@ const drawD=el=>{const c=DCH[el.dataset.ch];if(!c)return;const W=el.clientWidth,
  el.onmouseleave=()=>{xh.style.display='none';dTip(0,0,null)}};
 const mountDash=()=>{if(dashRO)dashRO.disconnect();dashRO=new ResizeObserver(es=>{for(const e of es)drawD(e.target)});for(const el of document.querySelectorAll('.dfig'))dashRO.observe(el)};
 
+const acctView=()=>{if(!SB)return'';
+ if(recov)return`<div class="card"><b>새 비밀번호 정하기</b><label class="f" style="margin-top:8px">새 비밀번호 (6자 이상)<input type="password" id="au-np" autocomplete="new-password"></label><p></p><button class="btn pri" id="au-setpw">비밀번호 바꾸기</button><p id="au-msg" class="note"></p></div>`;
+ if(uid)return`<div class="card"><p class="mute sm">로그인됨</p><b>${esc(acct||'')}</b><p class="sm">기록이 계정에 저장돼서 아이폰·아이패드·PC 어디서 열어도 같아요. ${syncSt==='wait'?'지금은 오프라인이라, 연결되면 자동으로 올려요.':''}</p><button class="btn" id="au-out">로그아웃</button><p id="au-msg" class="note"></p></div>`;
+ return`<div class="card" id="acct"><b>로그인하고 모든 기기에서 같은 기록 보기</b><p class="sm mute">로그인하지 않으면 기록은 이 기기에만 남아요. 처음 로그인하면 이 기기에 있던 기록도 계정으로 옮겨져요.</p>
+ <label class="f">이메일<input type="email" id="au-em" autocomplete="email" inputmode="email"></label><label class="f" style="margin-top:8px">비밀번호 (6자 이상)<input type="password" id="au-pw" autocomplete="current-password"></label>
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="au-in">로그인</button><button class="btn" id="au-up">처음이에요 (가입)</button><button class="btn" id="au-fg" style="border:0">비밀번호를 잊었어요</button></div><p id="au-msg" class="note" role="status"></p></div>`};
+const authErr=e=>{const m=String(e&&e.message||e);return/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요.':/not confirmed/i.test(m)?'가입 확인 메일의 링크를 먼저 눌러 주세요.':/already registered|already exists/i.test(m)?'이미 가입된 이메일이에요. 로그인을 눌러 주세요.':/at least 6|Password should/i.test(m)?'비밀번호는 6자 이상이어야 해요.':/rate limit|too many/i.test(m)?'잠시 후 다시 시도해 주세요.':/fetch|network/i.test(m)?'인터넷 연결을 확인해 주세요.':'문제가 생겼어요: '+m};
+const authAct=async id=>{const msg=t=>{const el=$('#au-msg');if(el)el.textContent=t};const em=($('#au-em')||{}).value?.trim(),pw=($('#au-pw')||{}).value;const back=location.origin+location.pathname;
+ try{if(id==='au-in'){msg('로그인 중…');const r=await SB.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;await startSync();render()}
+ else if(id==='au-up'){msg('가입 중…');const r=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}});if(r.error)throw r.error;if(r.data.session){await startSync();render()}else msg('확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.')}
+ else if(id==='au-fg'){if(!em)return msg('위에 이메일을 먼저 적어 주세요.');const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:back});if(r.error)throw r.error;msg('비밀번호 재설정 메일을 보냈어요.')}
+ else if(id==='au-setpw'){const r=await SB.auth.updateUser({password:$('#au-np').value});if(r.error)throw r.error;recov=false;await startSync();render()}
+ else if(id==='au-out'){const b=$('#au-out');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='로그아웃할까요? (이 기기의 기록 사본은 지워져요)';return}await flush();await SB.auth.signOut();uid=null;db=null;acct=null;wipeLocal();setSync('off');render()}
+ }catch(e){msg(authErr(e))}};
+// mobile: compact weekly summary on home
+const miniDash=()=>{if(isWide()||!sessions.length)return'';const wk=bucketKey(today(),'w');const ss=sessions.filter(s=>bucketKey(s.date,'w')===wk);const pk=bucketList('w').slice(-2)[0];const ps=sessions.filter(s=>bucketKey(s.date,'w')===pk);
+ const v=Math.round(ss.reduce((a,s)=>a+vol(s),0)),pv=Math.round(ps.reduce((a,s)=>a+vol(s),0));const L=loadSeries(1)[0];const span=dayN(today())-Math.min(...sessions.map(s=>dayN(s.date)));const r=L&&L.c>0&&span>=21?L.a/L.c:null;const z=zone(r);
+ return`<h3>이번 주 요약</h3><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0">${dTile('볼륨',(v>=1000?(Math.round(v/100)/10)+"t":v+"kg"),pv?'지난 주 '+(pv>=1000?(Math.round(pv/100)/10)+"t":pv+"kg"):'')}${dTile('세션',ss.length+'회',ps.length?'지난 주 '+ps.length+'회':'')}${dTile('피로',r==null?'–':r.toFixed(2),r==null?'3주 뒤부터':z.t,r==null?null:z.c)}</div><button class="btn blk" data-go="dash">자세한 대시보드</button>`};
+{const _home=views.home;views.home=()=>{if(active)return _home();const nudge=SB&&!uid&&!ls.get('bk_nologin')?`<div class="card"><b>로그인하면 모든 기기에서 같은 기록</b><p class="sm mute">아이폰·아이패드·PC 어디서 열어도 기록과 대시보드가 이어져요.</p><div class="row"><button class="btn pri" data-go="me">로그인하기</button><button class="btn" id="nudge-x">나중에</button></div></div>`:'';return nudge+_home()+miniDash()}}
 // ---------- render & events ----------
-const render=()=>{for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false');document.body.dataset.tab=tab;dTip(0,0,null);$('#view').innerHTML=views[tab]();if(tab==='dash')mountDash();if(tab==='history'){if(chartRO)chartRO.disconnect();const c=$('#chart');if(c){chartRO=new ResizeObserver(drawChart);chartRO.observe(c)}}};
+const render=()=>{for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false');document.body.dataset.tab=tab;setSync(syncSt);dTip(0,0,null);$('#view').innerHTML=views[tab]();if(tab==='dash')mountDash();if(tab==='history'){if(chartRO)chartRO.disconnect();const c=$('#chart');if(c){chartRO=new ResizeObserver(drawChart);chartRO.observe(c)}}};
 const go=t=>{tab=t;if(t!=='programs'){pview=null;pdW=0}if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);render();window.scrollTo(0,0)};
 for(const b of document.querySelectorAll('.tab'))b.onclick=()=>go(b.dataset.tab);
 const V=$('#view');
@@ -556,6 +577,8 @@ V.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return
  if(t.id==='fb-save'||t.id==='fb-skip'){const s=sessions.find(x=>x.id===fbFor);if(s&&t.id==='fb-save'){const num=id=>{const v=$(id).value;return v===''?undefined:+v};const f={...fbDraft,dur:num('#fb-dur'),sleep:num('#fb-sleep'),note:$('#fb-note').value.trim(),at:Date.now()};for(const k in f)if(f[k]===undefined)delete f[k];updSession({...s,fb:f});lastDone=fbBack==='home'?sessions.find(x=>x.id===s.id):null}
   fbFor=null;fbDraft=null;const b=fbBack;fbBack=null;if(b&&b!=='home')return go(b);return render()}
  if(ds.raw!==undefined)return openRaw(+ds.raw);
+ if(t.id&&t.id.startsWith('au-'))return authAct(t.id);
+ if(t.id==='nudge-x'){ls.set('bk_nologin',1);return render()}
  if(t.id==='ob-save'){for(const k in LIFTS){const v=+$('#o-'+k).value;if(v>0)profile.orm[k]=v}saveProfile();return render()}
  if(t.id==='go-start')return begin(profile.prog.id,profile.prog.w,profile.prog.d);
  if(ds.prog){pview=ds.prog;pdW=0;return render()}
@@ -600,16 +623,42 @@ V.addEventListener('input',ev=>{const t=ev.target;
 V.addEventListener('change',ev=>{const t=ev.target;if(t.id==='b-open'&&t.files[0]){t.files[0].text().then(x=>{$('#b-txt').value=x;$('#b-load').click()});return}if(t.dataset.k==='w'&&active)render()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(views[h]&&h!==tab)go(h)});
 
+// ---------- account sync (Supabase) ----------
+const SB=(window.SB_URL&&window.SB_KEY&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let acct=null,syncSt='off',recov=false;
+const setSync=st=>{syncSt=st;const el=$('#sync');if(el)el.textContent=!SB?'':st==='ok'?'동기화됨':st==='wait'?'오프라인 · 연결되면 올려요':st==='busy'?'동기화 중…':'로그인 안 됨 · 이 기기에만 저장'};
+const qKey=o=>o.t==='p'?'p':'s:'+o.id;
+const Q={get:()=>ls.get('bk_queue')||[],set:q=>ls.set('bk_queue',q)};
+const sbOp=async o=>{const now=new Date().toISOString();let r;
+ if(o.t==='p')r=await SB.from('profiles').upsert({user_id:uid,data:o.d,updated_at:now});
+ else if(o.t==='s')r=await SB.from('sessions').upsert({user_id:uid,id:o.id,data:o.d,updated_at:now});
+ else r=await SB.from('sessions').delete().eq('user_id',uid).eq('id',o.id);
+ if(r.error)throw r.error};
+let fchain=Promise.resolve();
+const flushRun=async()=>{if(!SB||!uid)return;try{for(;;){const q=Q.get();if(!q.length)break;const o=q[0];await sbOp(o);Q.set(Q.get().filter(x=>!(qKey(x)===qKey(o)&&x.ts===o.ts)))}setSync('ok')}catch(e){setSync('wait')}};
+const flush=()=>fchain=fchain.then(flushRun);
+const enqueue=o=>{o.ts=Date.now()+Math.random();Q.set([...Q.get().filter(x=>qKey(x)!==qKey(o)),o]);flush()};
+const mkDb=()=>({doc:path=>{const m=path.match(/sessions\/(.+)$/);return{
+  set:d=>{enqueue(m?{t:'s',id:m[1],d:JSON.parse(JSON.stringify(d))}:{t:'p',d:JSON.parse(JSON.stringify(d))});return Promise.resolve()},
+  delete:()=>{if(m)enqueue({t:'x',id:m[1]});return Promise.resolve()},
+  get:async()=>{const r=await SB.from('profiles').select('data').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;return{exists:!!r.data,data:()=>r.data.data,metadata:{}}}}},
+ collection:()=>({get:async()=>{const all=[];for(let f=0;;f+=1000){const r=await SB.from('sessions').select('data').eq('user_id',uid).range(f,f+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)break}return{docs:all.map(x=>({data:()=>x.data}))}}})});
+const wipeLocal=()=>{for(const k of ['bk_sessions','bk_profile','bk_active','bk_queue','bk_owner'])try{localStorage.removeItem(k)}catch(e){}profile=structuredClone(DEF);loadLocal()};
+const startSync=async()=>{if(!SB)return;try{
+ const {data:{session}}=await SB.auth.getSession();if(!session){uid=null;db=null;acct=null;setSync('off');return}
+ const id=session.user.id;const owner=ls.get('bk_owner');if(owner&&owner!==id)wipeLocal();const first=owner!==id;ls.set('bk_owner',id);uid=id;db=mkDb();acct=session.user.email;setSync('busy');
+ await flush();
+ const ps=await db.doc('data/users/'+uid+'/profile').get();if(ps.exists&&!ps.metadata?.fromCache){profile={...structuredClone(DEF),...ps.data()};ls.set('bk_profile',profile)}else if(profile.started)db.doc('data/users/'+uid+'/profile').set(JSON.parse(JSON.stringify(profile))).catch(()=>{});
+ const qs=await db.collection('data/users/'+uid+'/lists/sessions').get();const remote=qs.docs.map(x=>({...x.data()}));const local=sessions.filter(s=>!s.sample);const ids=new Set(remote.map(s=>s.id));
+ if(first)for(const s of local)if(!ids.has(s.id))db.doc('data/users/'+uid+'/lists/sessions/'+s.id).set(s).catch(()=>{});
+ const merged=[...remote,...(first?local.filter(s=>!ids.has(s.id)):[])];if(merged.length){sessions=merged;ls.set('bk_sessions',sessions)}else if(!first){ls.set('bk_sessions',[]);sessions=sample()}
+ await flush();setSync(Q.get().length?'wait':'ok');if(!active||tab!=='home')render()}catch(e){setSync('wait')}};
+if(SB){SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(()=>go('me'),0)}});addEventListener('online',()=>flush())}
 // ---------- boot ----------
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
 loadLocal();{const h=location.hash.slice(1);if(views[h])tab=h;else if(isWide()&&!active)tab='dash'}render();
-(async()=>{try{if(!window.claude?.use)return;const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;db=d;uid=id;
- const ps=await db.doc('data/users/'+uid+'/profile').get();if(ps.exists&&!ps.metadata?.fromCache){profile={...structuredClone(DEF),...ps.data()};ls.set('bk_profile',profile)}else if(profile.started)db.doc('data/users/'+uid+'/profile').set(JSON.parse(JSON.stringify(profile))).catch(()=>{});
- const qs=await db.collection('data/users/'+uid+'/lists/sessions').get();const remote=qs.docs.map(x=>({...x.data()}));const local=sessions.filter(s=>!s.sample);const ids=new Set(remote.map(s=>s.id));
- for(const s of local)if(!ids.has(s.id))db.doc('data/users/'+uid+'/lists/sessions/'+s.id).set(s).catch(()=>{});
- const merged=[...remote,...local.filter(s=>!ids.has(s.id))];if(merged.length){sessions=merged;ls.set('bk_sessions',sessions)}
- $('#sync').textContent='계정에 저장 중';if(!active||tab!=='home')render()}catch(e){}})();
+startSync();
 }
 </script>
 </body>
