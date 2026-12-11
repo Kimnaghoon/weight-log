@@ -540,6 +540,7 @@ const acctView=()=>{if(!SB)return'';
  <div class="row" style="margin-top:12px"><button class="btn pri" id="au-in">로그인</button><button class="btn" id="au-up">처음이에요 (가입)</button><button class="btn" id="au-fg" style="border:0">비밀번호를 잊었어요</button></div><p id="au-msg" class="note" role="status"></p></div>`};
 const authErr=e=>{const m=String(e&&e.message||e);return/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요.':/not confirmed/i.test(m)?'가입 확인 메일의 링크를 먼저 눌러 주세요.':/already registered|already exists/i.test(m)?'이미 가입된 이메일이에요. 로그인을 눌러 주세요.':/at least 6|Password should/i.test(m)?'비밀번호는 6자 이상이어야 해요.':/rate limit|too many/i.test(m)?'잠시 후 다시 시도해 주세요.':/fetch|network/i.test(m)?'인터넷 연결을 확인해 주세요.':'문제가 생겼어요: '+m};
 const authAct=async id=>{const msg=t=>{const el=$('#au-msg');if(el)el.textContent=t};const em=($('#au-em')||{}).value?.trim(),pw=($('#au-pw')||{}).value;const back=location.origin+location.pathname;
+ if((id==='au-in'||id==='au-up')&&(!em||!pw))return msg('이메일과 비밀번호를 적어 주세요.');
  try{if(id==='au-in'){msg('로그인 중…');const r=await SB.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;await startSync();render()}
  else if(id==='au-up'){msg('가입 중…');const r=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}});if(r.error)throw r.error;if(r.data.session){await startSync();render()}else msg('확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.')}
  else if(id==='au-fg'){if(!em)return msg('위에 이메일을 먼저 적어 주세요.');const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:back});if(r.error)throw r.error;msg('비밀번호 재설정 메일을 보냈어요.')}
