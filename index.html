@@ -537,7 +537,7 @@ const acctView=()=>{if(!SB)return'';
  if(uid)return`<div class="card"><p class="mute sm">로그인됨</p><b>${esc(acct||'')}</b><p class="sm">기록이 계정에 저장돼서 아이폰·아이패드·PC 어디서 열어도 같아요. ${syncSt==='wait'?'지금은 오프라인이라, 연결되면 자동으로 올려요.':''}</p><button class="btn" id="au-out">로그아웃</button><p id="au-msg" class="note"></p></div>`;
  return`<div class="card" id="acct"><b>로그인하고 모든 기기에서 같은 기록 보기</b><p class="sm mute">로그인하지 않으면 기록은 이 기기에만 남아요. 처음 로그인하면 이 기기에 있던 기록도 계정으로 옮겨져요.</p>
  <label class="f">이메일<input type="email" id="au-em" autocomplete="email" inputmode="email"></label><label class="f" style="margin-top:8px">비밀번호 (6자 이상)<input type="password" id="au-pw" autocomplete="current-password"></label>
- <div class="row" style="margin-top:12px"><button class="btn pri" id="au-in">로그인</button><button class="btn" id="au-up">처음이에요 (가입)</button><button class="btn" id="au-fg" style="border:0">비밀번호를 잊었어요</button></div><p id="au-msg" class="note" role="status"></p></div>`};
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="au-in">로그인</button><button class="btn" id="au-up">회원가입</button><button class="btn" id="au-fg" style="border:0">비밀번호를 잊었어요</button></div><p id="au-msg" class="note" role="status"></p></div>`};
 const authErr=e=>{const m=String(e&&e.message||e);return/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요.':/not confirmed/i.test(m)?'가입 확인 메일의 링크를 먼저 눌러 주세요.':/already registered|already exists/i.test(m)?'이미 가입된 이메일이에요. 로그인을 눌러 주세요.':/at least 6|Password should/i.test(m)?'비밀번호는 6자 이상이어야 해요.':/rate limit|too many/i.test(m)?'잠시 후 다시 시도해 주세요.':/fetch|network/i.test(m)?'인터넷 연결을 확인해 주세요.':'문제가 생겼어요: '+m};
 const authAct=async id=>{const msg=t=>{const el=$('#au-msg');if(el)el.textContent=t};const em=($('#au-em')||{}).value?.trim(),pw=($('#au-pw')||{}).value;const back=location.origin+location.pathname;
  if((id==='au-in'||id==='au-up')&&(!em||!pw))return msg('이메일과 비밀번호를 적어 주세요.');
@@ -627,7 +627,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(view
 // ---------- account sync (Supabase) ----------
 const SB=(window.SB_URL&&window.SB_KEY&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 let acct=null,syncSt='off',recov=false;
-const setSync=st=>{syncSt=st;const el=$('#sync');if(el)el.textContent=!SB?'':st==='ok'?'동기화됨':st==='wait'?'오프라인 · 연결되면 올려요':st==='busy'?'동기화 중…':'로그인 안 됨 · 이 기기에만 저장'};
+const setSync=st=>{syncSt=st;const el=$('#sync');if(!el)return;if(SB&&!uid&&st==='off'){el.innerHTML='<button class="btn pri" id="sync-login" style="min-height:36px;padding:0 14px;font-size:14px">로그인 · 회원가입</button>';el.querySelector('button').onclick=()=>{go('me');setTimeout(()=>{const e=$('#au-em');if(e)e.focus()},50)};return}el.textContent=!SB?'':st==='ok'?'동기화됨 ✓':st==='wait'?'오프라인 · 연결되면 올려요':st==='busy'?'동기화 중…':'';};
 const qKey=o=>o.t==='p'?'p':'s:'+o.id;
 const Q={get:()=>ls.get('bk_queue')||[],set:q=>ls.set('bk_queue',q)};
 const sbOp=async o=>{const now=new Date().toISOString();let r;
