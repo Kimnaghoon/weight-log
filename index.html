@@ -36,6 +36,8 @@ h2{font-size:clamp(28px,7vw,36px);line-height:1.08;letter-spacing:-.02em;margin:
 h3{font-size:18px;margin:24px 0 8px}
 p{margin:0 0 10px}
 .mute{color:var(--mute)}.sm{font-size:14px}
+p.num{white-space:normal!important;overflow-wrap:anywhere}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) 3.6em 3.6em auto;gap:6px;margin-top:10px;align-items:end}.sw.two{grid-template-columns:minmax(0,1fr) auto}.exa{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.exa .btn{padding:0 12px;min-height:44px;font-size:14px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
@@ -141,7 +143,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 </head>
 <body>
 <div class="app">
-  <header><h1>한국형 부트캠프 (가제) · 무료</h1><span id="sync" class="note"></span></header>
+  <header><h1>웨이트 기록</h1><span id="sync" class="note"></span></header>
   <main id="view"></main>
 </div>
 <div class="timer" id="timer" role="status" aria-live="polite">
@@ -181,18 +183,18 @@ const T=(n,b,str,k)=>({n,b,sets:P(str),tm:1,k:k||'ns-'+n});
 const A=(n,r)=>[...S(n-1,r),{r,a:1}];
 const LV='https://liftvault.com/programs/';
 const PROGRAMS=[
- {id:'lp3',cats:['근력'],name:'초보 선형 증량 3일',coach:'샘플 · 기획자 교체 예정',level:'입문',weeks:8,per:3,goal:'근력',
+ {id:'lp3',cats:['근력'],name:'초보 선형 증량 3일',coach:'기본 프로그램',level:'입문',weeks:8,per:3,goal:'근력',
   desc:'매주 2.5%p씩 올리는 가장 단순한 근력 프로그램. A·B 두 세션을 번갈아 한다.',
   gen:w=>{const p=.70+.025*(w-1);const A=[E('백스쿼트',S(3,5,{p})),E('벤치프레스',S(3,5,{p})),E('바벨로우',S(3,8,{rpe:8}))];const B=[E('백스쿼트',S(3,5,{p})),E('오버헤드프레스',S(3,5,{p})),E('데드리프트',S(1,5,{p:p+.02}))];return w%2?[A,B,A]:[B,A,B]}},
- {id:'wave4',cats:['근력','파워리프팅'],name:'3대 근력 웨이브 4주',coach:'샘플 · 기획자 교체 예정',level:'중급',weeks:4,per:3,goal:'근력·3대 합계',
+ {id:'wave4',cats:['근력','파워리프팅'],name:'3대 근력 웨이브 4주',coach:'기본 프로그램',level:'중급',weeks:4,per:3,goal:'근력·3대 합계',
   desc:'볼륨에서 강도로 3주간 올리고 4주차에 디로드. 메인 리프트 뒤 보조 볼륨을 붙인다.',
   gen:w=>{const M=[[4,6,.72],[5,4,.78],[5,3,.84],[3,5,.60]][w-1];const top=w===3?[{r:2,p:.90}]:[];const main=n=>E(n,[...S(M[0],M[1],{p:M[2]}),...top]);const vol=w===4?.5:.65;
    return[[main('백스쿼트'),E('벤치프레스',S(4,8,{p:vol})),E('풀업',S(3,8,{rpe:8}))],[main('벤치프레스'),E('루마니안 데드리프트',S(3,8,{p:vol*.9}),'dead'),E('덤벨로우',S(3,10,{rpe:8}))],[main('데드리프트'),E('백스쿼트',S(3,8,{p:vol})),E('오버헤드프레스',S(3,8,{rpe:8}))]]}},
- {id:'hyp4',cats:['근비대'],name:'근비대 상하 분할 4일',coach:'샘플 · 기획자 교체 예정',level:'중급',weeks:6,per:4,goal:'근비대',
+ {id:'hyp4',cats:['근비대'],name:'근비대 상하 분할 4일',coach:'기본 프로그램',level:'중급',weeks:6,per:4,goal:'근비대',
   desc:'RPE로 강도를 맞추는 상체·하체 분할. 5주간 RPE를 올리고 6주차에 쉰다.',
   gen:w=>{const q=[7,7,8,8,9,6][w-1];const R=(n,s,r)=>E(n,S(s,r,{rpe:q}));
    return[[R('벤치프레스',4,8),R('바벨로우',4,10),R('인클라인 덤벨프레스',3,12),R('랫풀다운',3,12),R('사이드 레터럴 레이즈',3,15)],[R('백스쿼트',4,8),R('루마니안 데드리프트',3,10),R('레그프레스',3,12),R('레그컬',3,12)],[R('오버헤드프레스',4,8),R('풀업',4,8),R('딥스',3,10),R('페이스풀',3,15),R('바이셉 컬',3,12)],[R('데드리프트',3,6),R('불가리안 스플릿스쿼트',3,10),R('힙쓰러스트',3,10),R('플랭크(초)',3,40)]]}},
- {id:'snc3',cats:['종목 특화'],name:'선수 체력 기초 3일',coach:'샘플 · 기획자 교체 예정',level:'입문~중급',weeks:6,per:3,goal:'파워·체력',
+ {id:'snc3',cats:['종목 특화'],name:'선수 체력 기초 3일',coach:'기본 프로그램',level:'입문~중급',weeks:6,per:3,goal:'파워·체력',
   desc:'점프와 클린으로 파워를, 스쿼트로 근력을 쌓는 스포츠 컨디셔닝 기초 블록.',
   gen:w=>{const p=Math.min(.82,.68+.028*(w-1));
    return[[E('박스점프',S(4,5)),E('백스쿼트',S(4,5,{p})),E('벤치프레스',S(3,6,{p:p-.05})),E('풀업',S(3,8,{rpe:8}))],[E('파워클린',S(5,3,{rpe:7})),E('루마니안 데드리프트',S(3,8,{p:.55}),'dead'),E('오버헤드프레스',S(3,6,{p:p-.05})),E('플랭크(초)',S(3,40))],[E('박스점프',S(4,4)),E('프론트스쿼트',S(4,4,{p:p-.12}),'squat'),E('덤벨로우',S(3,10,{rpe:8})),E('불가리안 스플릿스쿼트',S(3,8,{rpe:8}))]]}},
@@ -245,7 +247,8 @@ const nsDays=n=>{const T2u='50x6,60x5,70x3,70x5,70x7,70x4,70x6,70x8',T1L='75x5,8
  return n===4?[days[0],days[1],days[3],days[4]]:days};
 
 // ---------- state ----------
-const DEF={orm:{squat:140,bench:100,dead:170,ohp:60},round:2.5,bar:20,rest:120,prog:{id:'wave4',w:2,d:2},custom:[],started:false};
+const SORM={squat:140,bench:100,dead:170,ohp:60};
+const DEF={orm:{},round:2.5,bar:20,rest:120,prog:null,custom:[],started:false};
 let profile=structuredClone(DEF),sessions=[],active=null,tab='home',histLift='squat',pview=null,db=null,uid=null;
 const sample=()=>{const d=n=>{const t=new Date();t.setDate(t.getDate()-n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;const r25=v=>Math.round(v/2.5)*2.5;const out=[];let n=0;
@@ -259,10 +262,10 @@ const sample=()=>{const d=n=>{const t=new Date();t.setDate(t.getDate()-n);return
  return out};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const loadLocal=()=>{const p=ls.get('bk_profile');if(p)profile={...structuredClone(DEF),...p};const s=ls.get('bk_sessions');sessions=Array.isArray(s)&&s.length?s:sample();active=ls.get('bk_active')};
-const saveProfile=()=>{profile.started=true;ls.set('bk_profile',profile);if(db&&uid)db.doc('data/users/'+uid+'/profile').set(JSON.parse(JSON.stringify(profile))).catch(()=>{})};
+const saveProfile=()=>{profile.started=true;ls.set('bk_profile',profile);if(db)db.doc('data/users/'+uid+'/profile').set(JSON.parse(JSON.stringify(profile))).catch(()=>{})};
 const saveActive=()=>ls.set('bk_active',active);
-const saveSession=s=>{sessions=sessions.filter(x=>!x.sample);sessions.push(s);ls.set('bk_sessions',sessions);if(db&&uid)db.doc('data/users/'+uid+'/lists/sessions/'+s.id).set(s).catch(()=>{})};
-const delSession=id=>{sessions=sessions.filter(x=>x.id!==id);ls.set('bk_sessions',sessions.filter(x=>!x.sample));if(db&&uid&&!id.startsWith('sample'))db.doc('data/users/'+uid+'/lists/sessions/'+id).delete().catch(()=>{})};
+const saveSession=s=>{sessions=sessions.filter(x=>!x.sample);sessions.push(s);ls.set('bk_sessions',sessions);if(db)db.doc('data/users/'+uid+'/lists/sessions/'+s.id).set(s).catch(()=>{})};
+const delSession=id=>{sessions=sessions.filter(x=>x.id!==id);ls.set('bk_sessions',sessions.filter(x=>!x.sample));if(db&&!id.startsWith('sample'))db.doc('data/users/'+uid+'/lists/sessions/'+id).delete().catch(()=>{})};
 
 // ---------- math ----------
 const rnd=w=>Math.max(0,Math.round(w/profile.round)*profile.round);
@@ -274,16 +277,18 @@ const cGen=c=>w=>{const tpl=c.plan?c.plan[Math.min(w,c.plan.length)-1]:c.days;co
 const allProgs=()=>[...PROGRAMS,...lvProgs(),...profile.custom.map(c=>({...c,cats:c.cats&&c.cats.length?c.cats:['내 프로그램'],coach:c.creator?c.creator+' · 원본 보고 내가 입력':'내 프로그램',gen:cGen(c)}))];
 const BASE={'루마니안 데드리프트':'dead','프론트스쿼트':'squat','인클라인 벤치프레스':'bench','클로즈그립 벤치프레스':'bench','스모 데드리프트':'dead'};
 const findProg=id=>allProgs().find(p=>p.id===id);
-const lastW=n=>{for(let i=sessions.length-1;i>=0;i--){const e=sessions[i].ex.find(x=>x.n===n);if(e){const d=e.sets.filter(s=>s.done&&s.w>0);if(d.length)return d[d.length-1].w}}return null};
-const hist=key=>[...sessions].sort((a,b)=>b.ts-a.ts).map(x=>x.ex.find(e=>(e.k||e.n)===key)).filter(Boolean);
+const mine=()=>sessions.filter(s=>!s.sample).sort((a,b)=>b.ts-a.ts);
+const lastW=n=>{for(const x of mine()){const e=x.ex.find(x=>x.n===n);if(e){const d=e.sets.filter(s=>s.done&&s.w>0);if(d.length)return d[d.length-1].w}}return null};
+// 같은 종목이라도 다른 프로그램의 고중량·저횟수 기록이 섞이지 않게 목표 횟수가 같은 기록만 본다
+const hist=ex=>{const t0=ex.sets[0]&&ex.sets[0].r;return mine().map(x=>x.ex.find(e=>(e.k||e.n)===ex.k&&(e.sets[0]?.t===undefined||+e.sets[0].t===+t0))).filter(Boolean)};
 const topW=e=>Math.max(0,...e.sets.filter(x=>x.done!==false).map(x=>+x.w||0));
 const okE=(e,need)=>e.sets.length>=(e.pl||e.sets.length)&&e.sets.every(x=>+x.r>=(need??(+x.t||0)));
-const lpW=ex=>{const h=hist(ex.k);if(h.length&&topW(h[0])){const top=topW(h[0]);if(okE(h[0]))return rnd(top+ex.lp);const fn=ex.fn||3;if(h.length>=fn&&h.slice(0,fn).every(e=>!okE(e)&&topW(e)===top))return rnd(top*(ex.ff||.9));return top}
+const lpW=ex=>{const h=hist(ex);if(h.length&&topW(h[0])){const top=topW(h[0]);if(okE(h[0]))return rnd(top+ex.lp);const fn=ex.fn||3;if(h.length>=fn&&h.slice(0,fn).every(e=>!okE(e)&&topW(e)===top))return rnd(top*(ex.ff||.9));return top}
  const orm=ex.b?profile.orm[ex.b]:0;return orm&&ex.st?Math.max(profile.bar,rnd(orm*ex.st)):''};
-const dpW=ex=>{const h=hist(ex.k);if(!h.length||!topW(h[0])){const o=ex.b&&ex.st?profile.orm[ex.b]:0;return o?Math.max(profile.bar,rnd(o*ex.st)):''}const top=topW(h[0]);return okE(h[0],ex.dp[1])?rnd(top+2.5):top};
+const dpW=ex=>{const h=hist(ex);if(!h.length||!topW(h[0])){const o=ex.b&&ex.st?profile.orm[ex.b]:0;return o?Math.max(profile.bar,rnd(o*ex.st)):''}const top=topW(h[0]);return okE(h[0],ex.dp[1])?rnd(top+2.5):top};
 // kg added to a training max: one step per gauge set (the 1+ set) in history
 const BUMP=r=>r>=6?7.5:r>=4?5:r>=2?2.5:0;
-const tmBump=b=>sessions.flatMap(x=>x.ex.filter(e=>e.tb===b)).reduce((a,e)=>a+e.sets.filter(t=>t.g&&t.done!==false).reduce((c,t)=>c+BUMP(+t.r||0),0),0);
+const tmBump=b=>mine().flatMap(x=>x.ex.filter(e=>e.tb===b)).reduce((a,e)=>a+e.sets.filter(t=>t.g&&t.done!==false).reduce((c,t)=>c+BUMP(+t.r||0),0),0);
 const target=(ex,s)=>{if(s.kg)return{w:+s.kg,lab:'고정'};
  if(ex.tm){const o=ex.b?profile.orm[ex.b]:0;if(!o)return{w:'',lab:Math.round(s.p*100)+'% TM'};return{w:rnd((o*.9+tmBump(ex.b))*s.p),lab:Math.round(s.p*100)+'% TM'}}if(ex.lp!==undefined){const w=lpW(ex);return{w,lab:w===''?'시작 무게 입력':'성공 시 +'+ex.lp+'kg'}}
  if(ex.dp){const w=dpW(ex);return{w,lab:ex.dp[0]+'~'+ex.dp[1]+'회'+(w===''?' · 시작 무게 입력':'')}}
@@ -315,14 +320,28 @@ $('#tskip').onclick=stopT;
 const dayOf=(p,w,d)=>{const days=p.gen(w);return days[(d-1)%days.length]};
 const begin=(progId,w,d)=>{const p=findProg(progId);const ex=dayOf(p,w,d);
  active={id:'s'+Date.now(),date:today(),ts:Date.now(),progId,w,d,title:p.name+' · '+w+'주 '+d+'일',ex:ex.map(e=>({n:e.n,b:e.b,k:e.k||e.n,...(e.tm?{tb:e.b}:{}),pl:e.sets.length,sets:e.sets.map(s=>{const t=target(e,s);return{w:t.w,r:s.r,t:s.r,rpe:s.rpe||'',...(s.g?{g:1}:{}),lab:(t.lab?t.lab+' · ':'')+s.r+(s.a?'+':'')+(e.n==='플랭크(초)'?'초':'회'),done:false}})}))};
- saveActive();render()};
-const finish=()=>{const done=active.ex.map(e=>({...e,sets:e.sets.filter(s=>s.done)})).filter(e=>e.sets.length);
- if(!done.length){active=null;saveActive();render();return}
- const prs=[];for(const e of done){if(!e.b||!LIFT_OF[e.n])continue;const prev=Math.max(0,...sessions.filter(s=>!s.sample).flatMap(s=>s.ex.filter(x=>x.n===e.n).flatMap(x=>x.sets.map(t=>e1(+t.w,+t.r)))));const best=Math.max(...e.sets.map(t=>e1(+t.w,+t.r)));if(best>prev&&prev>0)prs.push(e.n+' 추정 1RM '+fmt(Math.round(best*10)/10)+'kg')}
- const s={id:active.id,date:active.date,ts:Date.now(),progId:active.progId,w:active.w,d:active.d,title:active.title,ex:done,prs,dur:Math.max(1,Math.round((Date.now()-active.ts)/6e4))};
+ finAsk=false;swapIx=null;pview=null;pdW=0;saveActive();render();window.scrollTo(0,0)};
+const calcPrs=(ex,ts,id)=>{const prs=[];for(const e of ex){if(!LIFT_OF[e.n])continue;const prev=Math.max(0,...sessions.filter(s=>!s.sample&&s.id!==id&&s.ts<ts).flatMap(s=>s.ex.filter(x=>x.n===e.n).flatMap(x=>x.sets.map(t=>e1(+t.w,+t.r)))));const best=Math.max(0,...e.sets.map(t=>e1(+t.w,+t.r)));if(best>prev&&prev>0)prs.push(e.n+' 추정 1RM '+fmt(Math.round(best*10)/10)+'kg')}return prs};
+// mode: 없음 = 체크 안 한 세트가 있으면 먼저 물어봄, 'all' = 모두 완료로, 'done' = 체크한 세트만
+let finAsk=false;
+const finish=mode=>{const left=active.ex.some(e=>e.sets.some(s=>!s.done));if(!mode&&(left||!active.ex.length)){finAsk=true;render();$('#finask')?.scrollIntoView({block:'center'});return}
+ const done=active.ex.map(e=>({...e,sets:e.sets.filter(s=>mode==='all'?s.done||+s.r>0:s.done).map(s=>({...s,done:true}))})).filter(e=>e.sets.length);
+ if(!done.length)return;finAsk=false;
+ const now=Date.now(),prs=calcPrs(done,now,active.id);
+ const s={id:active.id,date:active.date,ts:now,progId:active.progId,w:active.w,d:active.d,title:active.title,ex:done,prs,dur:Math.max(1,Math.round((now-active.ts)/6e4))};
  saveSession(s);
- if(profile.prog&&profile.prog.id===active.progId&&profile.prog.w===active.w&&profile.prog.d===active.d){const p=findProg(active.progId);let {w,d}=profile.prog;d++;if(d>p.per){d=1;w++}profile.prog=w>p.weeks?null:{id:p.id,w,d};saveProfile()}
- active=null;saveActive();stopT();lastDone=s;fbFor=s.id;fbDraft={};fbBack='home';tab='home';render()};
+ if(profile.prog&&profile.prog.id===active.progId&&profile.prog.w===active.w&&profile.prog.d===active.d){const p=findProg(active.progId);if(p){let {w,d}=profile.prog;d++;if(d>p.per){d=1;w++}profile.prog=w>p.weeks?null:{id:p.id,w,d};saveProfile()}}
+ active=null;saveActive();stopT();lastDone=s;fbFor=s.id;fbDraft={};fbBack='home';tab='home';render();window.scrollTo(0,0)};
+const beginFree=()=>{finAsk=false;active={id:'s'+Date.now(),date:today(),ts:Date.now(),progId:null,title:'자유 운동',ex:[]};saveActive();tab='home';render();window.scrollTo(0,0)};
+// 지난 기록 수정: 저장 전까지 사본만 바꾼다
+let editS=null,swapIx=null;
+const W=()=>tab==='history'&&editS?editS:active;
+const keepW=()=>{if(W()===active)saveActive()};
+const mkEx=(name,n,r)=>{const l=lastW(name);return{n:name,b:LIFT_OF[name]||BASE[name]||null,k:'x-'+name,pl:n,sets:Array.from({length:n},()=>({w:l??'',r,t:r,rpe:'',lab:r+(name==='플랭크(초)'?'초':'회'),done:false}))}};
+const saveEdit=()=>{const ex=editS.ex.map(e=>({...e,sets:e.sets.filter(s=>+s.r>0).map(s=>({...s,done:true}))})).filter(e=>e.sets.length);const m=$('#ed-msg');
+ if(!ex.length){m.textContent='횟수가 적힌 세트가 하나 이상 있어야 해요. 기록을 지우려면 취소한 뒤 일지에서 × 를 누르세요.';return}
+ const o=sessions.find(x=>x.id===editS.id)||editS;let ts=editS.ts;if(editS.date!==o.date){const t=new Date(o.ts),[y,mo,d]=editS.date.split('-').map(Number);t.setFullYear(y,mo-1,d);ts=+t}
+ const s={...o,title:editS.title.trim()||o.title,date:editS.date,ts,ex,prs:calcPrs(ex,ts,o.id)};updSession(s);editS=null;swapIx=null;render()};
 let lastDone=null;
 
 // ---------- views ----------
@@ -333,15 +352,16 @@ home(){
  let h='';
  if(fbFor){const s=sessions.find(x=>x.id===fbFor);if(s)h+=feedbackCard(s)}
  if(lastDone&&!fbFor){const s=sessions.find(x=>x.id===lastDone.id)||lastDone;const L=sLoad(s);const all=sessions.map(x=>sLoad(x).v);h+=`<div class="card"><p class="mute sm">방금 끝낸 운동</p><b>${esc(s.title)}</b><p class="num">총 볼륨 ${Math.round(vol(s)).toLocaleString()}kg · ${s.ex.reduce((a,e)=>a+e.sets.length,0)}세트${s.fb&&s.fb.srpe?' · 세션 RPE '+s.fb.srpe:''}</p>${all.length>=5?`<p class="sm">세션 부하 <b class="num">${L.v}</b>${L.est?' (추정)':''} · 지금까지 세션 중 <b class="num">${rankTxt(L.v)}</b> 강도예요.</p>`:''}${s.fb?'':`<button class="btn" data-fbedit="${esc(s.id)}">피드백 남기기</button>`}${(s.prs||[]).map(p=>`<p class="pr">PR · ${esc(p)}</p>`).join('')}</div>`}
- if(!profile.started)h+=`<div class="card"><b>처음이신가요? 1RM부터 입력하세요</b><p class="sm mute">아래 값은 예시입니다. 내 기록으로 바꾸면 모든 프로그램 무게가 다시 계산됩니다.</p><div class="grid2">${Object.entries(LIFTS).map(([k,v])=>`<label class="f">${v} 1RM (kg)<input type="number" inputmode="decimal" step="2.5" id="o-${k}" value="${profile.orm[k]}"></label>`).join('')}</div><p></p><button class="btn pri blk" id="ob-save">이 값으로 시작</button></div>`;
+ const noOrm=!Object.values(profile.orm||{}).some(v=>+v>0);
+ if(noOrm&&!profile.skipOrm)h+=`<div class="card"><b>처음이신가요? 1RM부터 입력하세요</b><p class="sm mute">한 번에 들 수 있는 최대 무게예요. 이 값으로 모든 프로그램 무게를 계산해요. 아는 종목만 적어도 되고, 내 정보에서 언제든 바꿀 수 있어요.</p><div class="grid2">${Object.entries(LIFTS).map(([k,v])=>`<label class="f">${v} 1RM (kg)<input type="number" inputmode="decimal" step="2.5" id="o-${k}" placeholder="kg"></label>`).join('')}</div><p></p><button class="btn pri blk" id="ob-save">이 값으로 시작</button><p id="ob-msg" class="note" role="status"></p><button class="btn blk" id="ob-skip">잘 모르겠어요 · 무게는 직접 넣을게요</button></div>`;
  const pp=profile.prog&&findProg(profile.prog.id);
- if(!pp)return h+`<h2>진행 중인 프로그램이 없어요</h2><p class="mute">프로그램을 고르면 매일 할 운동과 무게가 여기에 나옵니다.</p><button class="btn pri" data-go="programs">프로그램 고르기</button>`;
+ if(!pp)return h+`<h2>진행 중인 프로그램이 없어요</h2><p class="mute">프로그램을 고르면 매일 할 운동과 무게가 여기에 나옵니다.</p><button class="btn pri" data-go="programs">프로그램 고르기</button> <button class="btn" id="go-free">자유 운동 시작</button>`;
  const {w,d}=profile.prog;const ex=dayOf(pp,w,d);
  const first=ex.find(e=>e.b&&target(e,e.sets[0]).w!=='');const fw=first?target(first,first.sets[0]).w:0;
  return h+`<p class="mute sm">${esc(pp.name)} · ${w}주차 / ${pp.weeks}주</p><h2>${w}주 ${d}일차 운동</h2>
  ${fw?`<div class="bar-fig">${barSVG(fw)}</div><p class="sm mute">${esc(first.n)} 첫 세트 ${fmt(fw)}kg 원판 구성</p>`:''}
  <div class="card">${ex.map(e=>`<div class="ex"><div class="exh"><b>${esc(e.n)}</b><span class="mute sm num">${e.sets.length}세트</span></div><p class="sm mute num">${e.sets.map(s=>{const t=target(e,s);return(t.w!==''?fmt(t.w)+'kg×':'')+s.r+(s.a?'+':'')+(s.rpe?' @'+s.rpe:'')}).join(' · ')}</p></div>`).join('')}</div>
- <button class="btn pri blk" id="go-start">운동 시작</button>
+ <button class="btn pri blk" id="go-start">운동 시작</button><p></p><button class="btn blk" id="go-free">프로그램 없이 자유 운동</button>
  <p class="note" style="margin-top:10px">다른 날 운동을 하려면 프로그램 탭에서 주·일을 고르세요.</p>`},
 programs(){
  if(pview==='new')return builder();
@@ -355,8 +375,9 @@ programs(){
  <p class="note">'따라 하기'는 바로 시작돼요. LiftVault 프로그램은 원본 시트를 자동으로 옮긴 거라 일부 칸이 다를 수 있어요. '원본 표'로 앱 안에서 원래 시트를 볼 수 있고, 자동으로 못 옮긴 프로그램은 '앱에서 따라 하기'로 표를 붙여넣어 만들 수 있어요. 수준 표기가 없으면 이름으로 추정했어요.</p>
  <div id="lv-list">${lvList()}</div>
  <p></p><button class="btn blk" id="new-prog">+ 처음부터 내 프로그램 만들기</button>
- <p class="note" style="margin-top:10px">'샘플' 4개는 화면 확인용입니다. 원저자 공개 프로그램은 비공개 테스트용이며, 공개 출시 전 저자 허락이 필요합니다.</p>`},
+ <p class="note" style="margin-top:10px">원저자가 공개한 프로그램과 LiftVault 시트는 개인 기록용으로만 쓰세요.</p>`},
 history(){
+ if(editS)return editView();
  const real=[...sessions].sort((a,b)=>b.ts-a.ts);
  const pts=[...sessions].sort((a,b)=>a.ts-b.ts).map(s=>{const v=Math.max(0,...s.ex.filter(e=>e.n===LIFTS[histLift]).flatMap(e=>e.sets.map(t=>e1(+t.w,+t.r))));return v?{date:s.date,v}:null}).filter(Boolean);
  const best=Object.entries(LIFTS).map(([k,n])=>{let b=0,bw=0;for(const s of sessions)for(const e of s.ex)if(e.n===n)for(const t of e.sets){b=Math.max(b,e1(+t.w,+t.r));bw=Math.max(bw,+t.w||0)}return[n,b,bw]});
@@ -364,9 +385,9 @@ history(){
  <div class="lifts" role="group" aria-label="종목">${Object.entries(LIFTS).map(([k,v])=>`<button data-lift="${k}" aria-pressed="${k===histLift}">${v}</button>`).join('')}</div>
  <h3>${LIFTS[histLift]} 추정 1RM 추이</h3><div class="fig" id="chart">${pts.length?'':'<p class="mute">이 종목 기록이 아직 없어요.</p>'}</div>
  <h3>종목별 최고 기록</h3><div class="scroll"><table><thead><tr><th>종목</th><th class="r">최고 무게</th><th class="r">추정 1RM</th></tr></thead><tbody>${best.map(([n,b,bw])=>`<tr><td>${n}</td><td class="r num">${bw?fmt(bw)+'kg':'–'}</td><td class="r num">${b?fmt(Math.round(b*10)/10)+'kg':'–'}</td></tr>`).join('')}</tbody></table></div>
- <h3>운동 일지</h3>${real.length?real.map(s=>`<div class="hist"><div class="exh"><b>${esc(s.title)}</b><span class="mute sm num">${esc(s.date)}</span></div><p class="sm mute num">${s.ex.map(e=>esc(e.n)+' '+e.sets.length+'세트 · 최고 '+fmt(Math.max(...e.sets.map(t=>+t.w||0)))+'kg').join(' / ')}</p><p class="sm num">볼륨 ${Math.round(vol(s)).toLocaleString()}kg ${(s.prs||[]).length?'<span class="pr">· PR '+s.prs.length+'</span>':''} <button class="x" data-del="${esc(s.id)}" aria-label="삭제" title="삭제">×</button></p>${s.fb?`<p class="sm mute num">세션 RPE ${s.fb.srpe||'–'} · ${s.fb.dur||s.dur||'–'}분 · 근육통 ${s.fb.sore??'–'}${(s.fb.parts||[]).length?' ('+esc(s.fb.parts.join(','))+')':''} · 컨디션 ${s.fb.cond||'–'}${s.fb.note?' · '+esc(s.fb.note):''}</p>`:''}${s.sample?'':`<button class="btn sm" data-fbedit="${esc(s.id)}" style="min-height:36px">${s.fb?'피드백 수정':'피드백 남기기'}</button>`}</div>`).join(''):'<p class="mute">아직 기록이 없어요.</p>'}`},
+ <h3>운동 일지</h3>${real.length?real.map(s=>`<div class="hist"><div class="exh"><b>${esc(s.title)}</b><span class="mute sm num">${esc(s.date)}</span></div><p class="sm mute num">${s.ex.map(e=>esc(e.n)+' '+e.sets.length+'세트 · 최고 '+fmt(Math.max(...e.sets.map(t=>+t.w||0)))+'kg').join(' / ')}</p><p class="sm num">볼륨 ${Math.round(vol(s)).toLocaleString()}kg ${(s.prs||[]).length?'<span class="pr">· PR '+s.prs.length+'</span>':''} <button class="x" data-del="${esc(s.id)}" aria-label="삭제" title="삭제">×</button></p>${s.fb?`<p class="sm mute num">세션 RPE ${s.fb.srpe||'–'} · ${s.fb.dur||s.dur||'–'}분 · 근육통 ${s.fb.sore??'–'}${(s.fb.parts||[]).length?' ('+esc(s.fb.parts.join(','))+')':''} · 컨디션 ${s.fb.cond||'–'}${s.fb.note?' · '+esc(s.fb.note):''}</p>`:''}${s.sample?'':`<div class="row"><button class="btn sm" data-sedit="${esc(s.id)}" style="min-height:36px">기록 수정</button><button class="btn sm" data-fbedit="${esc(s.id)}" style="min-height:36px">${s.fb?'피드백 수정':'피드백 남기기'}</button></div>`}</div>`).join(''):'<p class="mute">아직 기록이 없어요.</p>'}`},
 me(){
- return`<h2>내 정보</h2>${acctView()}<h3>1RM (kg)</h3><div class="grid2">${Object.entries(LIFTS).map(([k,v])=>`<label class="f">${v}<input type="number" inputmode="decimal" step="2.5" id="m-${k}" value="${profile.orm[k]}"></label>`).join('')}</div>
+ return`<h2>내 정보</h2>${acctView()}<h3>1RM (kg)</h3><div class="grid2">${Object.entries(LIFTS).map(([k,v])=>`<label class="f">${v}<input type="number" inputmode="decimal" step="2.5" id="m-${k}" value="${profile.orm[k]??''}"></label>`).join('')}</div>
  <h3>무게 설정</h3><div class="grid2"><label class="f">반올림 단위<select id="m-round">${[1,2.5,5].map(v=>`<option value="${v}"${profile.round==v?' selected':''}>${v}kg</option>`).join('')}</select></label><label class="f">바 무게<select id="m-bar">${[20,15,10].map(v=>`<option value="${v}"${profile.bar==v?' selected':''}>${v}kg</option>`).join('')}</select></label><label class="f">기본 휴식<select id="m-rest">${[60,90,120,180,240].map(v=>`<option value="${v}"${profile.rest==v?' selected':''}>${v/60}분</option>`).join('')}</select></label></div>
  <p></p><button class="btn pri blk" id="m-save">저장</button><p id="m-msg" class="note"></p>
  <h3>데이터 백업</h3><p class="sm mute">${uid?'기록은 계정에 저장돼요. 혹시 모르니 가끔 백업 파일도 저장해 두면 좋아요.':'기록은 이 기기의 이 브라우저 안에만 저장돼요. 앱을 지우거나 브라우저 데이터를 지우면 사라지니, 로그인하거나 가끔 백업 파일을 저장해 두세요.'}${(()=>{const t=ls.get('bk_lastbackup');return t?' 마지막 백업: '+esc(t)+'.':' 아직 백업한 적이 없어요.'})()}</p>
@@ -437,15 +458,23 @@ const builder=()=>{draft=draft||{name:'',weeks:4,inc:2.5,days:[[{n:'백스쿼트
  ${d.days.map((day,di)=>`<div class="card"><div class="exh"><b>${di+1}일차</b>${d.days.length>1?`<button class="x" data-rmday="${di}" aria-label="${di+1}일차 삭제">×</button>`:''}</div>${day.map((x,xi)=>row(x,di,xi)).join('')||'<p class="sm mute">원본을 보고 종목을 넣으세요.</p>'}<p></p><button class="btn" data-addex="${di}">+ 종목</button></div>`).join('')}
  <div class="row"><button class="btn" id="bd-addday">+ 운동일 추가</button></div>`}
  <p></p><button class="btn pri blk" id="bd-save">저장하고 따라 하기</button><p id="bd-msg" class="note"></p>`};
-const activeView=()=>{const a=active;let cur=null;a.ex.forEach((e,ei)=>e.sets.forEach((s,si)=>{if(!cur&&!s.done)cur=[ei,si]}));
+const curOf=a=>{let cur=null;a.ex.forEach((e,ei)=>e.sets.forEach((s,si)=>{if(!cur&&!s.done)cur=[ei,si]}));return cur};
+const curHead=()=>{const a=active;let cur=null;a.ex.forEach((e,ei)=>e.sets.forEach((s,si)=>{if(!cur&&!s.done)cur=[ei,si]}));
  const cw=cur?a.ex[cur[0]].sets[cur[1]].w:0;const done=a.ex.reduce((x,e)=>x+e.sets.filter(s=>s.done).length,0),tot=a.ex.reduce((x,e)=>x+e.sets.length,0);
- return`<p class="mute sm">${esc(a.title)}</p><h2>${cur?esc(a.ex[cur[0]].n):'모든 세트 완료'}</h2>
- ${cur&&cw?`<div class="row" style="justify-content:space-between"><span class="big num">${fmt(cw)}<span style="font-size:20px">kg</span></span><span class="mute num">${done}/${tot}세트</span></div><div class="bar-fig">${barSVG(cw)}</div>`:`<p class="mute num">${done}/${tot}세트</p>`}
- <div class="card">${a.ex.map((e,ei)=>`<div class="ex"><div class="exh"><b>${esc(e.n)}</b>${lastW(e.n)?`<span class="sm mute num">지난번 ${fmt(lastW(e.n))}kg</span>`:''}</div>
- <div class="set note" aria-hidden="true"><span>#</span><span>kg</span><span>회</span><span>RPE</span><span></span></div>
- ${e.sets.map((s,si)=>`<div class="set${s.done?' on':''}${cur&&cur[0]===ei&&cur[1]===si?' cur':''}"><span class="mute num">${si+1}</span><input type="number" inputmode="decimal" step="0.5" value="${esc(s.w)}" data-e="${ei}" data-s="${si}" data-k="w" aria-label="${si+1}세트 무게"><input type="number" inputmode="numeric" value="${esc(s.r)}" data-e="${ei}" data-s="${si}" data-k="r" aria-label="${si+1}세트 횟수"><select data-e="${ei}" data-s="${si}" data-k="rpe" aria-label="${si+1}세트 RPE"><option value="">–</option>${[6,6.5,7,7.5,8,8.5,9,9.5,10].map(v=>`<option${+s.rpe===v?' selected':''}>${v}</option>`).join('')}</select><button class="chk" aria-pressed="${s.done}" data-chk="${ei}-${si}" aria-label="${si+1}세트 완료">${s.done?'✓':''}</button><span class="tg">목표 ${esc(s.lab)}</span></div>`).join('')}
- <p></p><button class="btn" data-addset="${ei}">+ 세트</button></div>`).join('')}</div>
- <button class="btn pri blk" id="finish">운동 끝내기</button><p></p><button class="btn blk" id="cancel">취소</button>`};
+ return`<p class="mute sm">${esc(a.title)}</p><h2>${cur?esc(a.ex[cur[0]].n):tot?'모든 세트 완료':'어떤 운동을 할까요?'}</h2>
+ ${cur&&cw?`<div class="row" style="justify-content:space-between"><span class="big num">${fmt(cw)}<span style="font-size:20px">kg</span></span><span class="mute num">${done}/${tot}세트</span></div><div class="bar-fig">${barSVG(cw)}</div>`:`<p class="mute num">${done}/${tot}세트</p>`}`};
+const activeView=()=>{const a=active,cur=curOf(a),tot=a.ex.reduce((x,e)=>x+e.sets.length,0),done=a.ex.reduce((x,e)=>x+e.sets.filter(s=>s.done).length,0);
+ return`<div id="curbox">${curHead()}</div>
+ <div class="card">${a.ex.map((e,ei)=>exBlock(e,ei,cur)).join('')}${addExRow()}</div>
+ ${finAsk?`<div class="card" id="finask" role="alert">${tot?`<b>체크하지 않은 세트가 ${tot-done}개 있어요</b><p class="sm mute">어떻게 저장할까요?</p><button class="btn pri blk" data-fin="all">모두 완료한 걸로 저장</button>${done?`<p></p><button class="btn blk" data-fin="done">체크한 ${done}세트만 저장</button>`:''}`:'<b>아직 종목이 없어요</b><p class="sm mute">위에서 종목을 추가한 뒤 저장할 수 있어요.</p>'}<p></p><button class="btn blk" data-fin="back">계속 운동하기</button></div>`:'<button class="btn pri blk" id="finish">운동 끝내기</button>'}<p></p><button class="btn blk" id="cancel">취소</button>`};
+const exBlock=(e,ei,cur,ed)=>`<div class="ex"><div class="exh"><b>${esc(e.n)}</b>${!ed&&lastW(e.n)?`<span class="sm mute num">지난번 ${fmt(lastW(e.n))}kg</span>`:''}</div>
+ <div class="set note" aria-hidden="true"><span>#</span><span>kg</span><span>${e.n==='플랭크(초)'?'초':'회'}</span><span>RPE</span><span></span></div>
+ ${e.sets.map((s,si)=>`<div class="set${!ed&&s.done?' on':''}${cur&&cur[0]===ei&&cur[1]===si?' cur':''}"><span class="mute num">${si+1}</span><input type="number" inputmode="decimal" step="0.5" value="${esc(s.w)}" data-e="${ei}" data-s="${si}" data-k="w" aria-label="${esc(e.n)} ${si+1}세트 무게"><input type="number" inputmode="numeric" value="${esc(s.r)}" data-e="${ei}" data-s="${si}" data-k="r" aria-label="${esc(e.n)} ${si+1}세트 횟수"><select data-e="${ei}" data-s="${si}" data-k="rpe" aria-label="${esc(e.n)} ${si+1}세트 RPE"><option value="">–</option>${[6,6.5,7,7.5,8,8.5,9,9.5,10].map(v=>`<option${+s.rpe===v?' selected':''}>${v}</option>`).join('')}</select>${ed?`<button class="chk" data-rmset="${ei}-${si}" aria-label="${si+1}세트 삭제">×</button>`:`<button class="chk" aria-pressed="${s.done}" data-chk="${ei}-${si}" aria-label="${si+1}세트 완료">${s.done?'✓':''}</button><span class="tg">목표 ${esc(s.lab)}</span>`}</div>`).join('')}
+ <div class="exa"><button class="btn" data-addset="${ei}">+ 세트</button>${ed?'':`<button class="btn" data-lessset="${ei}">− 세트</button>`}<button class="btn" data-swap="${ei}" aria-expanded="${swapIx===ei}" aria-label="${esc(e.n)} 다른 종목으로 바꾸기">바꾸기</button><button class="btn" data-rmex="${ei}" aria-label="${esc(e.n)} 빼기">빼기</button></div>
+ ${swapIx===ei?`<div class="sw two"><label class="f">바꿀 종목<input id="sw-n" list="exl3" placeholder="예: 레그프레스" autocomplete="off"></label><button class="btn pri" data-swapok="${ei}">바꾸기</button></div>`:''}</div>`;
+const addExRow=()=>`<div class="ex"><b>종목 추가</b><div class="sw"><label class="f">종목<input id="ax-n" list="exl3" placeholder="예: 랫풀다운" autocomplete="off"></label><label class="f">세트<input id="ax-s" type="number" inputmode="numeric" min="1" max="20" value="3"></label><label class="f">횟수<input id="ax-r" type="number" inputmode="numeric" min="1" value="10"></label><button class="btn pri" id="ax-add">추가</button></div><p id="ax-msg" class="note" role="status"></p><datalist id="exl3">${EXLIST.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>`;
+const editView=()=>{const a=editS;return`<h2>기록 수정</h2><div class="grid2"><label class="f" style="grid-column:1/-1">이름<input id="ed-title" value="${esc(a.title)}"></label><label class="f" style="grid-column:1/-1">날짜<input type="date" id="ed-date" value="${esc(a.date)}" max="${today()}"></label></div>
+ <div class="card">${a.ex.map((e,ei)=>exBlock(e,ei,null,true)).join('')}${addExRow()}</div><p id="ed-msg" class="note" role="status"></p><button class="btn pri blk" id="ed-save">수정한 내용 저장</button><p></p><button class="btn blk" id="ed-x">취소</button>`};
 
 // ---------- chart ----------
 let chartRO=null;
@@ -463,12 +492,12 @@ let fbBack=null,fbFor=null,dPer='w',DCH={},dashRO=null;
 const isWide=()=>matchMedia('(min-width:900px)').matches;
 const dstr=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dayN=s=>Math.floor(new Date(s+'T12:00:00').getTime()/864e5);
-const updSession=s=>{sessions=sessions.filter(x=>x.id!==s.id);sessions.push(s);ls.set('bk_sessions',sessions.filter(x=>!x.sample));if(db&&uid&&!s.sample)db.doc('data/users/'+uid+'/lists/sessions/'+s.id).set(JSON.parse(JSON.stringify(s))).catch(()=>{})};
+const updSession=s=>{sessions=sessions.filter(x=>x.id!==s.id);sessions.push(s);ls.set('bk_sessions',sessions.filter(x=>!x.sample));if(db&&!s.sample)db.doc('data/users/'+uid+'/lists/sessions/'+s.id).set(JSON.parse(JSON.stringify(s))).catch(()=>{})};
 const nsets=s=>s.ex.reduce((a,e)=>a+e.sets.length,0);
 // session load (Foster sRPE x minutes); estimated when no feedback
 const sLoad=s=>{const f=s.fb||{};const dur=+f.dur||+s.dur||Math.max(20,nsets(s)*3);const r=+f.srpe||(()=>{const v=s.ex.flatMap(e=>e.sets.map(t=>+t.rpe||0)).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:7})();return{v:Math.round(dur*r),est:!(+f.srpe)}};
 // mean %1RM over main-lift sets
-const sInt=s=>{const v=[];for(const e of s.ex){const b=LIFT_OF[e.n];const o=b&&profile.orm[b];if(!o)continue;for(const t of e.sets)if(+t.w>0)v.push(+t.w/o*100)}return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+const sInt=s=>{const v=[];for(const e of s.ex){const b=LIFT_OF[e.n];const o=b&&(s.sample?SORM:profile.orm)[b];if(!o)continue;for(const t of e.sets)if(+t.w>0)v.push(+t.w/o*100)}return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
 const bucketKey=(ds,per)=>{const d=new Date(ds+'T12:00:00');if(per==='y')return String(d.getFullYear());if(per==='m')return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return dstr(m)};
 const bucketList=per=>{const out=[];const t=new Date();t.setHours(12);if(per==='y'){const y0=Math.min(t.getFullYear()-2,...sessions.map(s=>+s.date.slice(0,4)));for(let y=y0;y<=t.getFullYear();y++)out.push(String(y))}else if(per==='m'){for(let i=11;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1,12);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}}else{const m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7));for(let i=11;i>=0;i--){const d=new Date(m);d.setDate(m.getDate()-7*i);out.push(dstr(d))}}return out};
 const bLabel=(k,per)=>per==='y'?k+'년':per==='m'?(+k.slice(5))+'월':(+k.slice(5,7))+'/'+(+k.slice(8));
@@ -550,7 +579,7 @@ const mountDash=()=>{if(dashRO)dashRO.disconnect();dashRO=new ResizeObserver(es=
 const acctView=()=>{if(!SB)return'';
  if(recov)return`<div class="card"><b>새 비밀번호 정하기</b><label class="f" style="margin-top:8px">새 비밀번호 (6자 이상)<input type="password" id="au-np" autocomplete="new-password"></label><p></p><button class="btn pri" id="au-setpw">비밀번호 바꾸기</button><p id="au-msg" class="note"></p></div>`;
  if(uid)return`<div class="card"><p class="mute sm">로그인됨</p><b>${esc(acct||'')}</b><p class="sm">기록이 계정에 저장돼서 아이폰·아이패드·PC 어디서 열어도 같아요. ${syncSt==='wait'?'아직 못 올린 기록이 있어요. 연결되면 자동으로 올려요.'+(syncErr?`<br><span class="note">서버 응답: ${esc(syncErr)}</span>`:''):''}</p><button class="btn" id="au-out">로그아웃</button><p id="au-msg" class="note"></p></div>`;
- return`<div class="card" id="acct"><b>로그인하고 모든 기기에서 같은 기록 보기</b><p class="sm mute">로그인하지 않으면 기록은 이 기기에만 남아요. 처음 로그인하면 이 기기에 있던 기록도 계정으로 옮겨져요.</p>
+ return`<div class="card" id="acct">${ls.get('bk_owner')?'<p class="sm">로그인이 풀렸거나 인터넷이 끊겼어요. 그동안의 기록은 이 기기에 보관 중이고, 같은 계정으로 연결되면 자동으로 올려요.</p>':''}<b>로그인하고 모든 기기에서 같은 기록 보기</b><p class="sm mute">로그인하지 않으면 기록은 이 기기에만 남아요. 처음 로그인하면 이 기기에 있던 기록도 계정으로 옮겨져요.</p>
  <label class="f">이메일<input type="email" id="au-em" autocomplete="email" inputmode="email"></label><label class="f" style="margin-top:8px">비밀번호 (6자 이상)<input type="password" id="au-pw" autocomplete="current-password"></label>
  <div class="row" style="margin-top:12px"><button class="btn pri" id="au-in">로그인</button><button class="btn" id="au-up">회원가입</button><button class="btn" id="au-fg" style="border:0">비밀번호를 잊었어요</button></div><p id="au-msg" class="note" role="status"></p></div>`};
 const authErr=e=>{const m=String(e&&e.message||e);return/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요.':/not confirmed/i.test(m)?'가입 확인 메일의 링크를 먼저 눌러 주세요.':/already registered|already exists/i.test(m)?'이미 가입된 이메일이에요. 로그인을 눌러 주세요.':/at least 6|Password should/i.test(m)?'비밀번호는 6자 이상이어야 해요.':/rate limit|too many/i.test(m)?'잠시 후 다시 시도해 주세요.':/fetch|network/i.test(m)?'인터넷 연결을 확인해 주세요.':'문제가 생겼어요: '+m};
@@ -560,16 +589,19 @@ const authAct=async id=>{const msg=t=>{const el=$('#au-msg');if(el)el.textConten
  else if(id==='au-up'){msg('가입 중…');const r=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}});if(r.error)throw r.error;if(r.data.session){await startSync();render()}else msg('확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.')}
  else if(id==='au-fg'){if(!em)return msg('위에 이메일을 먼저 적어 주세요.');const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:back});if(r.error)throw r.error;msg('비밀번호 재설정 메일을 보냈어요.')}
  else if(id==='au-setpw'){const r=await SB.auth.updateUser({password:$('#au-np').value});if(r.error)throw r.error;recov=false;await startSync();render()}
- else if(id==='au-out'){const b=$('#au-out');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='로그아웃할까요? (이 기기의 기록 사본은 지워져요)';return}await flush();await SB.auth.signOut();uid=null;db=null;acct=null;wipeLocal();setSync('off');render()}
+ else if(id==='au-out'){const b=$('#au-out');msg('');await flush();const n=Q.get().length;
+  if(n&&b.dataset.sure!=='lose'){b.dataset.sure='lose';b.textContent='그래도 로그아웃 (못 올린 '+n+'개는 사라져요)';return msg('아직 서버에 못 올린 기록이 '+n+'개 있어요. 인터넷을 연결하고 잠시 뒤 다시 눌러 주세요.')}
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='로그아웃할까요? (이 기기의 기록 사본은 지워져요)';return}
+  const r=await SB.auth.signOut();if(r&&r.error)throw r.error;uid=null;db=null;acct=null;wipeLocal();setSync('off');render()}
  }catch(e){msg(authErr(e))}};
 // mobile: compact weekly summary on home
 const miniDash=()=>{if(isWide()||!sessions.length)return'';const wk=bucketKey(today(),'w');const ss=sessions.filter(s=>bucketKey(s.date,'w')===wk);const pk=bucketList('w').slice(-2)[0];const ps=sessions.filter(s=>bucketKey(s.date,'w')===pk);
  const v=Math.round(ss.reduce((a,s)=>a+vol(s),0)),pv=Math.round(ps.reduce((a,s)=>a+vol(s),0));const L=loadSeries(1)[0];const span=dayN(today())-Math.min(...sessions.map(s=>dayN(s.date)));const r=L&&L.c>0&&span>=21?L.a/L.c:null;const z=zone(r);
- return`<h3>이번 주 요약</h3><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0">${dTile('볼륨',(v>=1000?(Math.round(v/100)/10)+"t":v+"kg"),pv?'지난 주 '+(pv>=1000?(Math.round(pv/100)/10)+"t":pv+"kg"):'')}${dTile('세션',ss.length+'회',ps.length?'지난 주 '+ps.length+'회':'')}${dTile('피로',r==null?'–':r.toFixed(2),r==null?'3주 뒤부터':z.t,r==null?null:z.c)}</div><button class="btn blk" data-go="dash">자세한 대시보드</button>`};
+ return`<h3>이번 주 요약${sessions.some(s=>s.sample)?' <span class="sm mute">예시</span>':''}</h3><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0">${dTile('볼륨',(v>=1000?(Math.round(v/100)/10)+"t":v+"kg"),pv?'지난 주 '+(pv>=1000?(Math.round(pv/100)/10)+"t":pv+"kg"):'')}${dTile('세션',ss.length+'회',ps.length?'지난 주 '+ps.length+'회':'')}${dTile('피로',r==null?'–':r.toFixed(2),r==null?'3주 뒤부터':z.t,r==null?null:z.c)}</div><button class="btn blk" data-go="dash">자세한 대시보드</button>`};
 {const _home=views.home;views.home=()=>{if(active)return _home();const nudge=SB&&!uid&&!ls.get('bk_nologin')?`<div class="card"><b>로그인하면 모든 기기에서 같은 기록</b><p class="sm mute">아이폰·아이패드·PC 어디서 열어도 기록과 대시보드가 이어져요.</p><div class="row"><button class="btn pri" data-go="me">로그인하기</button><button class="btn" id="nudge-x">나중에</button></div></div>`:'';return nudge+_home()+miniDash()}}
 // ---------- render & events ----------
 const render=()=>{for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false');document.body.dataset.tab=tab;setSync(syncSt);dTip(0,0,null);$('#view').innerHTML=views[tab]();afterRender();if(tab==='dash')mountDash();if(tab==='history'){if(chartRO)chartRO.disconnect();const c=$('#chart');if(c){chartRO=new ResizeObserver(drawChart);chartRO.observe(c)}}};
-const go=t=>{tab=t;if(t!=='programs'){pview=null;pdW=0}if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);render();window.scrollTo(0,0)};
+const go=t=>{if(t==='programs'&&tab==='programs'&&pview!=='new'){pview=null;pdW=0}tab=t;if(t!=='programs'){pview=null;pdW=0}if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);render();window.scrollTo(0,0)};
 for(const b of document.querySelectorAll('.tab'))b.onclick=()=>go(b.dataset.tab);
 const V=$('#view');
 let RAWDATA=null;
@@ -584,6 +616,7 @@ const openRaw=async i=>{let box=document.getElementById('rawbox');if(!box){box=d
   <p class="sm mute" style="margin-top:10px"><a href="https://docs.google.com/spreadsheets/d/${esc(d.sid)}/edit" target="_blank" rel="noopener">구글 시트로 열기 ↗</a></p>`;
   for(const b of box.querySelectorAll('[data-rt]'))b.onclick=()=>show(+b.dataset.rt)};
  show(0)};
+const backupObj=()=>({app:'weight-log',v:2,at:new Date().toISOString(),profile,sessions:sessions.filter(s=>!s.sample),days:Object.fromEntries(Object.entries(days).filter(([,d])=>d.items.length||(d.supps||[]).length)),bodies});
 V.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const ds=t.dataset;
  if(ds.go)return go(ds.go);
  if(ds.per){dPer=ds.per;return render()}
@@ -595,7 +628,9 @@ V.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return
  if(ds.raw!==undefined)return openRaw(+ds.raw);
  if(t.id&&t.id.startsWith('au-'))return authAct(t.id);
  if(t.id==='nudge-x'){ls.set('bk_nologin',1);return render()}
- if(t.id==='ob-save'){for(const k in LIFTS){const v=+$('#o-'+k).value;if(v>0)profile.orm[k]=v}saveProfile();return render()}
+ if(t.id==='ob-save'){for(const k in LIFTS){const v=+$('#o-'+k).value;if(v>0)profile.orm[k]=v}if(!Object.values(profile.orm).some(v=>+v>0)){$('#ob-msg').textContent='한 종목 이상 적어 주세요.';return}saveProfile();return render()}
+ if(t.id==='ob-skip'){profile.skipOrm=true;saveProfile();return render()}
+ if(t.id==='go-free')return beginFree();
  if(t.id==='go-start')return begin(profile.prog.id,profile.prog.w,profile.prog.d);
  if(ds.prog){pview=ds.prog;pdW=0;return render()}
  if(t.id==='back'){pview=null;pdW=0;draft=null;return render()}
@@ -620,78 +655,131 @@ V.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return
    desc:draft.src?'원본을 보고 내가 입력한 버전입니다. 무게·횟수는 원본과 다를 수 있으니 원본도 함께 확인하세요.':'내가 만든 프로그램',days:plan?plan[0]:days,...(plan?{plan}:{}),...(draft.src?{src:draft.src,lvUrl:draft.src,creator:draft.creator}:{})};
   c.per=Math.max(...(plan||[days]).map(w=>w.length));if(plan&&+draft.weeks>plan.length){c.weeks=+draft.weeks}profile.custom.push(c);saveProfile();draft=null;pview=c.id;return render()}
  if(ds.chk){const [e,s]=ds.chk.split('-').map(Number);const st=active.ex[e].sets[s];st.done=!st.done;saveActive();if(st.done)startT(profile.rest);return render()}
- if(ds.addset!==undefined){const e=active.ex[+ds.addset];const l=e.sets[e.sets.length-1]||{w:'',r:8,rpe:'',lab:''};e.sets.push({...l,done:false});saveActive();return render()}
+ if(ds.addset!==undefined){const e=W().ex[+ds.addset];const l=e.sets[e.sets.length-1]||{w:'',r:8,t:8,rpe:'',lab:''};const {g,...c}=l;e.sets.push({...c,done:false});keepW();return render()}
+ if(ds.lessset!==undefined){const e=W().ex[+ds.lessset];if(e.sets.length>1){e.sets.pop();keepW();render()}return}
+ if(ds.rmset){const [a,b]=ds.rmset.split('-').map(Number);W().ex[a].sets.splice(b,1);if(!W().ex[a].sets.length)W().ex.splice(a,1);keepW();return render()}
+ if(ds.rmex!==undefined){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='정말 뺄까요?';return}W().ex.splice(+ds.rmex,1);swapIx=null;keepW();return render()}
+ if(ds.swap!==undefined){swapIx=swapIx===+ds.swap?null:+ds.swap;render();$('#sw-n')?.focus();return}
+ if(ds.swapok!==undefined){const n=koName($('#sw-n').value);if(!n)return $('#sw-n').focus();const a=W(),o=a.ex[+ds.swapok],x=mkEx(n,o.sets.length,8);x.sets=o.sets.map((s,i)=>a===editS||s.done?{...s,g:undefined}:{...x.sets[i],r:s.r,t:s.r,rpe:s.rpe,lab:s.r+(n==='플랭크(초)'?'초':'회')});for(const s of x.sets)delete s.g;a.ex[+ds.swapok]=x;swapIx=null;keepW();return render()}
+ if(t.id==='ax-add'){const n=koName($('#ax-n').value);if(!n){$('#ax-msg').textContent='종목 이름을 적어 주세요.';return $('#ax-n').focus()}W().ex.push(mkEx(n,Math.max(1,Math.min(20,Math.round(+$('#ax-s').value)||3)),Math.max(1,Math.round(+$('#ax-r').value)||10)));finAsk=false;keepW();return render()}
+ if(ds.sedit){const s=sessions.find(x=>x.id===ds.sedit);if(!s)return;editS=structuredClone(s);swapIx=null;render();return window.scrollTo(0,0)}
+ if(t.id==='ed-save'){const b=editS.id;saveEdit();if(!editS)document.querySelector(`[data-sedit="${b}"]`)?.scrollIntoView({block:'center'});return}
+ if(t.id==='ed-x'){editS=null;swapIx=null;render();return window.scrollTo(0,0)}
  if(t.id==='finish')return finish();
+ if(ds.fin){if(ds.fin==='back'){finAsk=false;return render()}return finish(ds.fin)}
  if(t.id==='cancel'){if(t.dataset.sure){active=null;saveActive();stopT();return render()}t.dataset.sure='1';t.textContent='한 번 더 누르면 기록 없이 취소';return}
  if(t.id==='lv-more'){lvN+=30;$('#lv-list').innerHTML=lvList();return}
  if(ds.lift){histLift=ds.lift;return render()}
  if(ds.del){if(t.dataset.sure){delSession(ds.del);return render()}t.dataset.sure='1';t.textContent='삭제?';return}
- if(t.id==='m-save'){for(const k in LIFTS){const v=+$('#m-'+k).value;if(v>0)profile.orm[k]=v}profile.round=+$('#m-round').value;profile.bar=+$('#m-bar').value;profile.rest=+$('#m-rest').value;saveProfile();$('#m-msg').textContent='저장했어요. 프로그램 무게가 다시 계산됩니다.';return}
- if(t.id==='b-file'){const txt=JSON.stringify({app:'weight-log',v:1,at:new Date().toISOString(),profile,sessions:sessions.filter(s=>!s.sample)});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='웨이트기록-백업-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);ls.set('bk_lastbackup',today());$('#b-msg').textContent='백업 파일을 저장했어요.';return}
- if(t.id==='b-copy'){const txt=JSON.stringify({profile,sessions:sessions.filter(s=>!s.sample)});$('#b-txt').value=txt;navigator.clipboard?.writeText(txt).then(()=>{$('#b-msg').textContent='복사했어요.'},()=>{$('#b-msg').textContent='위 칸의 코드를 직접 복사하세요.'});return}
- if(t.id==='b-load'){try{const o=JSON.parse($('#b-txt').value);if(!o.profile||!Array.isArray(o.sessions))throw 0;profile={...structuredClone(DEF),...o.profile};saveProfile();sessions=sessions.filter(x=>!x.sample);for(const s of o.sessions)updSession(s);$('#b-msg').textContent='불러왔어요: 기록 '+o.sessions.length+'개'}catch(e){$('#b-msg').textContent='코드를 읽지 못했어요. 전체를 붙여넣었는지 확인하세요.'}return}
+ if(t.id==='m-save'){/* 화면을 연 뒤 바꾼 칸만 저장: 다른 기기에서 바꾼 값을 옛 값으로 덮지 않게 */const ch=id=>{const e=$('#m-'+id);if(e.value===e.dataset.v)return null;e.dataset.v=e.value;return e.value};for(const k in LIFTS){const v=ch(k);if(v===null)continue;if(+v>0)profile.orm[k]=+v;else delete profile.orm[k]}for(const k of['round','bar','rest']){const v=ch(k);if(v!==null)profile[k]=+v}saveProfile();$('#m-msg').textContent='저장했어요. 프로그램 무게가 다시 계산됩니다.';return}
+ if(t.id==='b-file'){const txt=JSON.stringify(backupObj());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='웨이트기록-백업-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);ls.set('bk_lastbackup',today());$('#b-msg').textContent='백업 파일을 저장했어요.';return}
+ if(t.id==='b-copy'){const txt=JSON.stringify(backupObj());$('#b-txt').value=txt;navigator.clipboard?.writeText(txt).then(()=>{$('#b-msg').textContent='복사했어요.'},()=>{$('#b-msg').textContent='위 칸의 코드를 직접 복사하세요.'});return}
+ if(t.id==='b-load'){try{const o=JSON.parse($('#b-txt').value);if(!o.profile||!Array.isArray(o.sessions))throw 0;profile={...structuredClone(DEF),...o.profile};saveProfile();sessions=sessions.filter(x=>!x.sample);for(const s of o.sessions)updSession(s);const nd=loadBackupLogs(o);render();$('#b-msg').textContent='불러왔어요: 운동 '+o.sessions.length+'개, 식단 '+nd[0]+'일, 인바디 '+nd[1]+'개'}catch(e){$('#b-msg').textContent='코드를 읽지 못했어요. 전체를 붙여넣었는지 확인하세요.'}return}
 });
 V.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='lv-q'||t.id==='lv-l'||t.id==='lv-d'){if(t.id==='lv-q')lvQ=t.value;else if(t.id==='lv-l')lvL=t.value;else lvD=t.value;lvN=30;$('#lv-list').innerHTML=lvList();return}
- if(t.dataset.k&&active){const st=active.ex[+t.dataset.e].sets[+t.dataset.s];st[t.dataset.k]=t.value===''?'':+t.value;saveActive();return}
+ if(t.dataset.k&&W()){const st=W().ex[+t.dataset.e].sets[+t.dataset.s];st[t.dataset.k]=t.value===''?'':+t.value;keepW();return}
+ if(editS&&t.id==='ed-title'){editS.title=t.value;return}if(editS&&t.id==='ed-date'){if(t.value)editS.date=t.value;return}
  if(draft){if(t.id==='bd-name')draft.name=t.value;else if(t.id==='bd-weeks')draft.weeks=t.value;else if(t.id==='bd-inc')draft.inc=t.value;else if(t.id==='bd-paste')draft.paste=t.value;else if(t.dataset.f){const x=draft.days[+t.dataset.d][+t.dataset.x];x[t.dataset.f]=t.value;if(t.dataset.f==='m'){x.v=t.value==='p'?75:t.value==='rpe'?8:'';render()}}}
 });
-V.addEventListener('change',ev=>{const t=ev.target;if(t.id==='b-open'&&t.files[0]){t.files[0].text().then(x=>{$('#b-txt').value=x;$('#b-load').click()});return}if(t.dataset.k==='w'&&active)render()});
+V.addEventListener('change',ev=>{const t=ev.target;if(t.id==='b-open'&&t.files[0]){t.files[0].text().then(x=>{$('#b-txt').value=x;$('#b-load').click()});return}if(t.dataset.k==='w'&&W()===active&&active){/* 아직 비어 있는 뒤 세트에 같은 무게를 채운다 */const st=active.ex[+t.dataset.e].sets;if(t.value!=='')for(let i=+t.dataset.s+1;i<st.length;i++)if(st[i].w===''&&!st[i].done){st[i].w=+t.value;const x=V.querySelector(`[data-k="w"][data-e="${t.dataset.e}"][data-s="${i}"]`);if(x)x.value=t.value}saveActive();/* 누르는 중인 버튼이 사라지지 않게 위쪽 무게 그림만 잠시 뒤에 바꾼다 */setTimeout(()=>{const b=$('#curbox');if(b&&active&&tab==='home')b.innerHTML=curHead()},400)}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(views[h]&&h!==tab)go(h)});
 
 // ---------- account sync (Supabase) ----------
 const SB=(window.SB_URL&&window.SB_KEY&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 let acct=null,syncSt='off',recov=false,syncErr='';
-const setSync=st=>{syncSt=st;const el=$('#sync');if(!el)return;if(SB&&!uid&&st==='off'){el.innerHTML='<button class="btn pri" id="sync-login" style="min-height:36px;padding:0 14px;font-size:14px">로그인 · 회원가입</button>';el.querySelector('button').onclick=()=>{go('me');setTimeout(()=>{const e=$('#au-em');if(e)e.focus()},50)};return}el.textContent=!SB?'':st==='ok'?'동기화됨 ✓':st==='wait'?'오프라인 · 연결되면 올려요':st==='busy'?'동기화 중…':'';};
+const setSync=st=>{syncSt=st;const el=$('#sync');if(!el)return;if(SB&&!uid&&st==='off'){el.innerHTML='<button class="btn pri" id="sync-login" style="min-height:36px;padding:0 14px;font-size:14px">로그인 · 회원가입</button>';el.querySelector('button').onclick=()=>{go('me');setTimeout(()=>{const e=$('#au-em');if(e)e.focus()},50)};return}el.textContent=!SB?'':st==='ok'?'동기화됨 ✓':st==='wait'?(navigator.onLine===false||netErr(syncErr)?'오프라인 · 연결되면 올려요':'일부 기록 올리기 대기 중'):st==='busy'?'동기화 중…':'';};
+const netErr=m=>!m||/fetch|network|load failed|timeout|timed out|connection/i.test(String(m));
+// 세 갈래 병합: b=마지막으로 서버와 같았던 값, l=이 기기, r=서버. 한쪽만 바꾼 건 그쪽을, 둘 다 바꾸면 이 기기 값을 쓴다
+const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const ATOM=new Set(['prog','nut']);
+const m3=(b,l,r,key)=>{const cb=canon(b),cl=canon(l),cr=canon(r);if(cl===cr||cr===cb)return l;if(cl===cb)return r;
+ if(Array.isArray(l)&&Array.isArray(r)){const id=x=>isObj(x)?'i'+x.id:canon(x);const B=new Map((Array.isArray(b)?b:[]).map(x=>[id(x),x])),L=new Map(l.map(x=>[id(x),x])),Z=new Map(r.map(x=>[id(x),x]));const out=[];
+  for(const k of new Set([...Z.keys(),...L.keys()])){const hl=L.has(k),hr=Z.has(k),hb=B.has(k);if(hl&&hr)out.push(canon(L.get(k))===canon(B.get(k))?Z.get(k):L.get(k));else if(!hb)out.push(hl?L.get(k):Z.get(k))}return out}
+ if(isObj(l)&&isObj(r)&&!ATOM.has(key)){const o={};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const v=m3(isObj(b)?b[k]:undefined,l[k],r[k],k);if(v!==undefined)o[k]=v}return o}
+ return l};
+const Base={get:()=>ls.get('bk_base')||{d:{}},put(f){const b=Base.get();f(b);ls.set('bk_base',b)}};
+const cp=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
 const qKey=o=>o.t==='p'?'p':(o.t==='l'||o.t==='lx')?'l:'+o.k+':'+o.id:'s:'+o.id;
 const Q={get:()=>ls.get('bk_queue')||[],set:q=>ls.set('bk_queue',q)};
 const sbOp=async o=>{const now=new Date().toISOString();let r;
- if(o.t==='p')r=await SB.from('profiles').upsert({user_id:uid,data:o.d,updated_at:now});
+ if(o.t==='p'){const g=await SB.from('profiles').select('data').eq('user_id',uid).maybeSingle();if(g.error)throw g.error;const mineP=cp(profile);const m=g.data?m3(Base.get().p,mineP,g.data.data):mineP;r=await SB.from('profiles').upsert({user_id:uid,data:m,updated_at:now});if(!r.error){profile=m3(mineP,cp(profile),m);ls.set('bk_profile',profile);Base.put(b=>{b.p=m})}}
+ else if(o.t==='l'&&o.k==='day'){const g=await SB.from('logs').select('data').eq('user_id',uid).eq('kind','day').eq('id',o.id).maybeSingle();if(g.error)throw g.error;const d0=cp(days[o.id]||o.d);const m=g.data?m3(Base.get().d[o.id],d0,g.data.data):d0;r=await SB.from('logs').upsert({user_id:uid,kind:'day',id:o.id,data:m,updated_at:now});if(!r.error){days[o.id]=m3(d0,cp(days[o.id]||d0),m);saveDays();Base.put(b=>{b.d[o.id]=m})}}
  else if(o.t==='s')r=await SB.from('sessions').upsert({user_id:uid,id:o.id,data:o.d,updated_at:now});
  else if(o.t==='l')r=await SB.from('logs').upsert({user_id:uid,kind:o.k,id:o.id,data:o.d,updated_at:now});
  else if(o.t==='lx')r=await SB.from('logs').delete().eq('user_id',uid).eq('kind',o.k).eq('id',o.id);
  else r=await SB.from('sessions').delete().eq('user_id',uid).eq('id',o.id);
  if(r.error)throw r.error};
 let fchain=Promise.resolve();
-const flushRun=async()=>{if(!SB||!uid)return;try{for(;;){const q=Q.get();if(!q.length)break;const o=q[0];await sbOp(o);Q.set(Q.get().filter(x=>!(qKey(x)===qKey(o)&&x.ts===o.ts)))}setSync('ok');syncErr=''}catch(e){syncErr=String(e&&(e.message||e.code)||e);setSync('wait')}};
+// 한 항목이 계속 실패해도 나머지는 올린다. 인터넷 문제면 멈추고 다음에 다시
+const flushRun=async()=>{if(!SB||!uid)return;let err='';const bad=new Set();for(;;){const o=Q.get().find(x=>!bad.has(qKey(x)+x.ts));if(!o)break;
+  try{await sbOp(o);Q.set(Q.get().filter(x=>!(qKey(x)===qKey(o)&&x.ts===o.ts)))}catch(e){err=String(e&&(e.message||e.code)||e);if(netErr(err)||navigator.onLine===false)break;bad.add(qKey(o)+o.ts)}}
+ syncErr=err;setSync(Q.get().length?'wait':'ok')};
 const flush=()=>fchain=fchain.then(flushRun);
-const enqueue=o=>{o.ts=Date.now()+Math.random();Q.set([...Q.get().filter(x=>qKey(x)!==qKey(o)),o]);flush()};
+const enqueue=o=>{o.ts=Date.now()+Math.random();Q.set([...Q.get().filter(x=>qKey(x)!==qKey(o)),o]);if(uid)setSync('busy');flush()};
 const mkDb=()=>({doc:path=>{const m=path.match(/sessions\/(.+)$/);return{
   set:d=>{enqueue(m?{t:'s',id:m[1],d:JSON.parse(JSON.stringify(d))}:{t:'p',d:JSON.parse(JSON.stringify(d))});return Promise.resolve()},
-  delete:()=>{if(m)enqueue({t:'x',id:m[1]});return Promise.resolve()},
-  get:async()=>{const r=await SB.from('profiles').select('data').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;return{exists:!!r.data,data:()=>r.data.data,metadata:{}}}}},
- collection:()=>({get:async()=>{const all=[];for(let f=0;;f+=1000){const r=await SB.from('sessions').select('data').eq('user_id',uid).range(f,f+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)break}return{docs:all.map(x=>({data:()=>x.data}))}}})});
-const wipeLocal=()=>{for(const k of ['bk_sessions','bk_profile','bk_active','bk_queue','bk_owner','bk_days','bk_body','bk_pub'])try{localStorage.removeItem(k)}catch(e){}profile=structuredClone(DEF);days={};bodies=[];pub=null;loadLocal()};
-const startSync=async()=>{if(!SB)return;try{
- const {data:{session}}=await SB.auth.getSession();if(!session){uid=null;db=null;acct=null;setSync('off');return}
- const id=session.user.id;const owner=ls.get('bk_owner');if(owner&&owner!==id)wipeLocal();const first=owner!==id;ls.set('bk_owner',id);uid=id;db=mkDb();acct=session.user.email;setSync('busy');
- await flush();
- const ps=await db.doc('data/users/'+uid+'/profile').get();if(ps.exists&&!ps.metadata?.fromCache){profile={...structuredClone(DEF),...ps.data()};ls.set('bk_profile',profile)}else if(profile.started)db.doc('data/users/'+uid+'/profile').set(JSON.parse(JSON.stringify(profile))).catch(()=>{});
- const qs=await db.collection('data/users/'+uid+'/lists/sessions').get();const remote=qs.docs.map(x=>({...x.data()}));const local=sessions.filter(s=>!s.sample);const ids=new Set(remote.map(s=>s.id));
- if(first)for(const s of local)if(!ids.has(s.id))db.doc('data/users/'+uid+'/lists/sessions/'+s.id).set(s).catch(()=>{});
- const merged=[...remote,...(first?local.filter(s=>!ids.has(s.id)):[])];if(merged.length){sessions=merged;ls.set('bk_sessions',sessions)}else if(!first){ls.set('bk_sessions',[]);sessions=sample()}
- await afterSync(first);await flush();setSync(Q.get().length?'wait':'ok');if(!active||tab!=='home')render()}catch(e){setSync('wait')}};
-if(SB){SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(()=>go('me'),0)}});addEventListener('online',()=>flush())}
+  delete:()=>{if(m)enqueue({t:'x',id:m[1]});return Promise.resolve()}}}});
+const wipeLocal=()=>{for(const k of ['bk_sessions','bk_profile','bk_active','bk_queue','bk_owner','bk_days','bk_body','bk_pub','bk_base','bk_first'])try{localStorage.removeItem(k)}catch(e){}profile=structuredClone(DEF);days={};bodies=[];pub=null;lastSig='';editS=null;lastDone=null;fbFor=null;loadLocal()};
+// 화면에 쓰는 중인 게 없을 때만 다시 그림
+const softRender=()=>{if(active&&tab==='home'||fbFor||pview||editS||tab==='me'||tab==='social')return;const f=document.activeElement;if(f&&/INPUT|SELECT|TEXTAREA/.test(f.tagName))return;if([...document.querySelectorAll('.rawbox')].some(b=>b.style.display==='block'))return;const y=scrollY;render();window.scrollTo(0,y)};
+const allRows=async(tb,cols)=>{const all=[];for(let f=0;;f+=1000){const r=await SB.from(tb).select(cols).eq('user_id',uid).order('id').range(f,f+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)break}return all};
+let lastSig='',lastRef=0;
+// fchain 안에서만 실행되므로, 받아오는 동안 새로 저장한 기록은 항상 대기열에 남아 있다
+const refreshRun=async first=>{if(!SB||!uid)return;try{await flushRun();
+ const one=async cols=>{const r=await SB.from('profiles').select(cols).eq('user_id',uid).maybeSingle();if(r.error)throw r.error;return r.data};
+ let logErr='';const sig=JSON.stringify([uid,await allRows('sessions','id,updated_at'),await allRows('logs','kind,id,updated_at').catch(e=>{logErr=String(e.message||e);if(netErr(logErr))throw e;return null}),await one('updated_at')]);
+ if(first||sig!==lastSig){
+  const rs=(await allRows('sessions','id,data')).map(x=>x.data),rl=logErr?null:await allRows('logs','kind,id,data'),rp=await one('data');
+  if(first){const ids=new Set(rs.map(s=>s.id));for(const s of sessions)if(!s.sample&&!ids.has(s.id))enqueue({t:'s',id:s.id,d:cp(s)})}
+  const S=new Map(rs.map(s=>[s.id,s]));for(const q of Q.get()){if(q.t==='s')S.set(q.id,q.d);else if(q.t==='x')S.delete(q.id)}
+  sessions=[...S.values()].sort((a,b)=>a.ts-b.ts);ls.set('bk_sessions',sessions);if(!sessions.length)sessions=sample();
+  const pend=k=>Q.get().some(q=>qKey(q)===k);
+  if(rp){const r=rp.data;const keep=pend('p');const join=first&&!keep&&profile.started;const m=keep?m3(Base.get().p,cp(profile),r):join?m3(undefined,r,cp(profile)):r;profile={...structuredClone(DEF),...cp(m)};ls.set('bk_profile',profile);if(!keep)Base.put(b=>{b.p=r});if(join&&canon(m)!==canon(r))enqueue({t:'p'})}else if(profile.started)enqueue({t:'p'});
+  if(rl)applyLogs(rl,first,pend);
+  lastSig=sig;ls.set('bk_first',null);if(!first)softRender()}
+ if(logErr)syncErr='식단·인바디 동기화: '+logErr;await flushRun()}catch(e){syncErr=String(e&&(e.message||e.code)||e);setSync('wait')}};
+const refresh=first=>fchain=fchain.then(()=>refreshRun(first));
+const startSync=async()=>{if(!SB)return;let r;try{r=await SB.auth.getSession()}catch(e){r={error:e}}
+ const session=r&&r.data&&r.data.session,owner=ls.get('bk_owner');
+ // 로그인이 잠시 풀려도(오프라인 등) 저장은 대기열에 쌓아 두고 다음 연결 때 올린다
+ if(!session){uid=null;acct=null;db=owner?mkDb():null;syncErr='';setSync(owner&&(r.error||navigator.onLine===false)?'wait':'off');return}
+ const id=session.user.id;if(owner&&owner!==id){const q=Q.get();if(q.length)ls.set('bk_stash_'+owner,{q,p:profile,b:Base.get()});wipeLocal()}
+ if(owner!==id){ls.set('bk_first',1);const st=ls.get('bk_stash_'+id);if(st){Q.set(st.q);profile={...structuredClone(DEF),...st.p};ls.set('bk_base',st.b);for(const x of st.q)if(x.t==='l'&&x.k==='day')days[x.id]=x.d;try{localStorage.removeItem('bk_stash_'+id)}catch(e){}}}
+ ls.set('bk_owner',id);uid=id;db=mkDb();acct=session.user.email;setSync('busy');lastRef=Date.now();
+ await refresh(!!ls.get('bk_first'));await afterSync();if((!active||tab!=='home')&&!editS&&!fbFor)render()};
+// 앱으로 돌아오거나 켜 둔 동안 다른 기기의 새 기록을 받아온다
+const kick=()=>{if(!SB||document.hidden)return;if(!uid)return ls.get('bk_owner')?startSync():undefined;if(Date.now()-lastRef<10000)return;lastRef=Date.now();refresh(!!ls.get('bk_first'))};
+for(const e of['focus','pageshow'])addEventListener(e,kick);document.addEventListener('visibilitychange',kick);setInterval(kick,60000);
+if(SB){SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(()=>go('me'),0)}});addEventListener('online',()=>{lastRef=0;kick()})}
 /*EXTRA-START*/
 // ===== extra: nutrition, body, social, coach, challenges, timer sound =====
 // local stores
 let days=ls.get('bk_days')||{},bodies=ls.get('bk_body')||[],pub=ls.get('bk_pub')||null;
 const saveDays=()=>ls.set('bk_days',days),saveBodies=()=>ls.set('bk_body',bodies);
-const pushLog=(k,id,d)=>{if(db&&uid)enqueue({t:'l',k,id,d:JSON.parse(JSON.stringify(d))})};
-const dropLog=(k,id)=>{if(db&&uid)enqueue({t:'lx',k,id})};
+const pushLog=(k,id,d)=>{if(db)enqueue({t:'l',k,id,d:JSON.parse(JSON.stringify(d))})};
+const dropLog=(k,id)=>{if(db)enqueue({t:'lx',k,id})};
 const dayOfD=d=>days[d]||(days[d]={date:d,items:[],supps:[]});
 const saveDay=d=>{const x=days[d];x.updated=Date.now();saveDays();pushLog('day',d,x)};
 const r1=v=>Math.round((+v||0)*10)/10;
 const sumItems=it=>it.reduce((a,x)=>({kcal:a.kcal+(+x.kcal||0),p:a.p+(+x.p||0),c:a.c+(+x.c||0),f:a.f+(+x.f||0)}),{kcal:0,p:0,c:0,f:0});
 const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return dstr(t)};
-const syncLogs=async first=>{
- const all=[];for(let f=0;;f+=1000){const r=await SB.from('logs').select('kind,id,data').eq('user_id',uid).range(f,f+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)break}
- const rd={},rb=[];for(const x of all){if(x.kind==='day')rd[x.id]=x.data;else rb.push(x.data)}
- if(first){for(const [k,v] of Object.entries(days))if(!rd[k]&&v.items.length+(v.supps||[]).length)pushLog('day',k,v);for(const b of bodies)if(!rb.some(x=>x.id===b.id))pushLog('body',b.id,b)}
- days=first?{...days,...rd}:rd;bodies=first?[...rb,...bodies.filter(b=>!rb.some(x=>x.id===b.id))]:rb;saveDays();saveBodies()};
+// 서버의 식단·인바디를 이 기기에 반영. 아직 못 올린 변경은 지킨다
+const applyLogs=(all,first,pend)=>{const rd={},rb=[];for(const x of all){if(x.kind==='day')rd[x.id]=x.data;else rb.push(x.data)}
+ const B=Base.get().d,nd={},base={};
+ for(const k of new Set([...Object.keys(rd),...Object.keys(days)])){const l=days[k],r=rd[k],pn=pend('l:day:'+k),has=l&&(l.items.length||(l.supps||[]).length);
+  if(r&&(pn||(first&&has))){nd[k]=m3(B[k],l,r);if(B[k])base[k]=B[k];if(!pn&&canon(nd[k])!==canon(r))pushLog('day',k,nd[k])}
+  else if(r){nd[k]=cp(r);base[k]=r}
+  else if(l&&(pn||first)){nd[k]=l;if(first&&has&&!pn)pushLog('day',k,l)}}
+ const M=new Map(rb.map(b=>[b.id,b]));if(first)for(const b of bodies)if(!M.has(b.id))pushLog('body',b.id,b);
+ for(const q of Q.get()){if(q.t==='l'&&q.k==='body')M.set(q.id,q.d);else if(q.t==='lx'&&q.k==='body')M.delete(q.id)}
+ days=nd;bodies=[...M.values()];saveDays();saveBodies();Base.put(b=>{b.d=base})};
+const loadBackupLogs=o=>{let n=0,m=0;for(const [k,d] of Object.entries(o.days||{})){if(!d||!Array.isArray(d.items))continue;days[k]=m3(undefined,days[k]||{date:k,items:[],supps:[]},d);saveDay(k);n++}
+ for(const b of o.bodies||[]){if(!b||!b.id)continue;bodies=bodies.filter(x=>x.id!==b.id);bodies.push(b);pushLog('body',b.id,b);m++}saveBodies();return[n,m]};
 const ensurePub=async()=>{const r=await SB.from('public_profiles').select('*').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;
  if(r.data)pub=r.data;else{const nn=(acct||'').split('@')[0].slice(0,12);const ins=await SB.from('public_profiles').insert({user_id:uid,nickname:nn}).select().single();if(ins.error)throw ins.error;pub=ins.data}ls.set('bk_pub',pub)};
-const afterSync=async first=>{try{await syncLogs(first)}catch(e){syncErr='식단·인바디 동기화: '+(e.message||e)}try{await ensurePub()}catch(e){}loadInbox()};
+const afterSync=async()=>{if(!uid)return;try{await ensurePub()}catch(e){}loadInbox()};
 
 // ---------- timer sound ----------
 let actx=null;const unlockAudio=()=>{try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}};
@@ -705,8 +793,9 @@ const loadFood=async()=>{if(!FOOD){const r=await fetch('data/food.json');FOOD=aw
 const loadSupps=async()=>{if(!SUPPS){const r=await fetch('data/supps.json');SUPPS=await r.json()}return SUPPS};
 const SRC=['음식','원재료','가공식품'];
 const servOf=x=>{const m=String(x[10]||'').match(/([\d.]+)\s*(g|ml)/i);return m?+m[1]:100};
+const ALIAS={'공기밥':'쌀밥','흰쌀밥':'쌀밥','흰밥':'쌀밥','계란':'달걀','계란후라이':'달걀후라이','계란찜':'달걀찜','계란말이':'달걀말이'};
 const searchFood=q=>{const t=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!t.length||!FOOD)return[];const out=[];
- for(let i=0;i<FOOD.length;i++){const x=FOOD[i];const h=(x[0]+' '+x[2]).toLowerCase();if(t.every(w=>h.includes(w))){const n=x[0].toLowerCase();out.push([i,(n===t.join(' ')?0:n.startsWith(t[0])?1:2)*10+(x[1]===2?3:x[1])+n.length/100])}}
+ for(let i=0;i<FOOD.length;i++){const x=FOOD[i];const h=(x[0]+' '+x[2]).toLowerCase();if(t.every(w=>h.includes(w)||ALIAS[w]&&h.includes(ALIAS[w]))){let n=x[0].toLowerCase();if(ALIAS[t[0]]&&n.startsWith(ALIAS[t[0]]))n=n.replace(ALIAS[t[0]],t[0]);out.push([i,(n===t.join(' ')||n.split('_')[0]===t.join(' ')?0:n.startsWith(t[0])?1:2)*10+(x[1]===2?3:x[1])+n.length/100])}}
  return out.sort((a,b)=>a[1]-b[1]).slice(0,40).map(a=>a[0])};
 const nutTarget=()=>{const n=profile.nut;if(!n||!n.kcal)return null;return n};
 const calcTarget=n=>{const w=+n.w,h=+n.h,a=+n.age;if(!(w&&h&&a))return null;const bmr=10*w+6.25*h-5*a+(n.sex==='f'?-161:5);const tdee=bmr*(+n.act||1.55);const kcal=Math.round(tdee*({cut:.8,keep:1,bulk:1.1}[n.goal]||1));const p=Math.round((+n.pkg||2)*w);const f=Math.round(kcal*.25/9);const c=Math.max(0,Math.round((kcal-p*4-f*9)/4));return{bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,c,f}};
@@ -754,7 +843,7 @@ const foodPanel=()=>{const box=document.getElementById('fpanel')||Object.assign(
    if(b.id==='fp-add'){const x=FOOD[foodPick],a=+box.querySelector('#fp-a').value||0,k=a/100;const d=dayOfD(foodDate);d.items.push({id:'f'+Date.now(),meal:foodMeal,n:x[0]+(x[2]?' ('+x[2]+')':''),amt:a,unit:x[3],kcal:r1(x[4]*k),p:r1((x[5]||0)*k),c:r1((x[7]||0)*k),f:r1((x[6]||0)*k)});saveDay(foodDate);close();return render()}
    if(b.id==='m-add'){const g=id=>+box.querySelector(id).value||0;const n=box.querySelector('#m-n').value.trim()||'직접 입력';const d=dayOfD(foodDate);d.items.push({id:'f'+Date.now(),meal:foodMeal,n,amt:1,unit:'회',kcal:g('#m-k'),p:g('#m-p'),c:g('#m-c'),f:g('#m-f')});saveDay(foodDate);close();return render()}};
  };
- draw();if(!FOOD)loadFood().then(draw).catch(()=>{})};
+ draw();if(!FOOD)loadFood().then(()=>{if(!manual)draw()}).catch(()=>{})};
 const targetView=()=>{const n=profile.nut||{};const lb=bodies.length?[...bodies].sort((a,b)=>a.date<b.date?1:-1)[0]:null;const w=n.w||(lb&&lb.w)||'';const c=calcTarget({...n,w});
  return`<div class="card"><p class="sm mute">Mifflin-St Jeor 공식으로 기초대사량을 구하고 활동량과 목표를 곱해 계산해요. 2~3주 체중 변화를 보고 ±100~200kcal씩 조정하세요.</p>
  <div class="grid2"><label class="f">성별<select id="n-sex"><option value="m"${n.sex!=='f'?' selected':''}>남성</option><option value="f"${n.sex==='f'?' selected':''}>여성</option></select></label><label class="f">나이<input id="n-age" type="number" inputmode="numeric" value="${esc(n.age||'')}"></label>
@@ -961,6 +1050,7 @@ V.addEventListener('change',async ev=>{const t=ev.target;
  if(t.id==='bd-file'&&t.files[0]){const f=t.files[0];t.value='';bodyForm({},'사진에서 숫자를 읽는 중이에요… 처음에는 글자 인식 데이터를 받느라 30초쯤 걸릴 수 있어요.');
   try{const txt=await ocrImage(f);const o=parseInbody(txt);const n=Object.keys(o).filter(k=>k!=='date').length;bodyForm({...o,raw:txt},n?`${n}개 항목을 읽었어요. <b>저장하기 전에 결과지와 숫자를 꼭 비교해 주세요.</b>`:'숫자를 읽지 못했어요. 결과지가 화면에 꽉 차게, 밝은 곳에서 반듯하게 다시 찍거나 직접 입력해 주세요.')}catch(e){bodyForm({},'사진을 읽지 못했어요: '+esc(String(e&&e.message||e)))}}});
 function afterRender(){
+ if(tab==='me')for(const e of document.querySelectorAll('#view [id^="m-"]'))if('value' in e&&e.tagName!=='BUTTON')e.dataset.v=e.value;
  if(flash){const e=document.getElementById(flash.id);if(e)e.textContent=flash.s;flash=null}
  if(['social','home'].includes(tab)&&uid&&Date.now()-lastInbox>15000)loadInbox();
  if(tab==='history'&&uid){for(const b of document.querySelectorAll('#view .hist [data-del]')){const id=b.dataset.del;const l=myComments[id];if(!l||!l.length)continue;const box=b.closest('.hist');if(box.querySelector('.cmts'))continue;const d=document.createElement('div');d.className='cmts';d.innerHTML=l.map(c=>`<p class="sm cmt"><b>${esc(c.name)}</b> ${esc(c.body)}</p>`).join('');box.appendChild(d)}}
