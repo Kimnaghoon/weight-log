@@ -2,21 +2,28 @@
 // local stores
 let days=ls.get('bk_days')||{},bodies=ls.get('bk_body')||[],pub=ls.get('bk_pub')||null;
 const saveDays=()=>ls.set('bk_days',days),saveBodies=()=>ls.set('bk_body',bodies);
-const pushLog=(k,id,d)=>{if(db&&uid)enqueue({t:'l',k,id,d:JSON.parse(JSON.stringify(d))})};
-const dropLog=(k,id)=>{if(db&&uid)enqueue({t:'lx',k,id})};
+const pushLog=(k,id,d)=>{if(db)enqueue({t:'l',k,id,d:JSON.parse(JSON.stringify(d))})};
+const dropLog=(k,id)=>{if(db)enqueue({t:'lx',k,id})};
 const dayOfD=d=>days[d]||(days[d]={date:d,items:[],supps:[]});
 const saveDay=d=>{const x=days[d];x.updated=Date.now();saveDays();pushLog('day',d,x)};
 const r1=v=>Math.round((+v||0)*10)/10;
 const sumItems=it=>it.reduce((a,x)=>({kcal:a.kcal+(+x.kcal||0),p:a.p+(+x.p||0),c:a.c+(+x.c||0),f:a.f+(+x.f||0)}),{kcal:0,p:0,c:0,f:0});
 const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return dstr(t)};
-const syncLogs=async first=>{
- const all=[];for(let f=0;;f+=1000){const r=await SB.from('logs').select('kind,id,data').eq('user_id',uid).range(f,f+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)break}
- const rd={},rb=[];for(const x of all){if(x.kind==='day')rd[x.id]=x.data;else rb.push(x.data)}
- if(first){for(const [k,v] of Object.entries(days))if(!rd[k]&&v.items.length+(v.supps||[]).length)pushLog('day',k,v);for(const b of bodies)if(!rb.some(x=>x.id===b.id))pushLog('body',b.id,b)}
- days=first?{...days,...rd}:rd;bodies=first?[...rb,...bodies.filter(b=>!rb.some(x=>x.id===b.id))]:rb;saveDays();saveBodies()};
+// 서버의 식단·인바디를 이 기기에 반영. 아직 못 올린 변경은 지킨다
+const applyLogs=(all,first,pend)=>{const rd={},rb=[];for(const x of all){if(x.kind==='day')rd[x.id]=x.data;else rb.push(x.data)}
+ const B=Base.get().d,nd={},base={};
+ for(const k of new Set([...Object.keys(rd),...Object.keys(days)])){const l=days[k],r=rd[k],pn=pend('l:day:'+k),has=l&&(l.items.length||(l.supps||[]).length);
+  if(r&&(pn||(first&&has))){nd[k]=m3(B[k],l,r);if(B[k])base[k]=B[k];if(!pn&&canon(nd[k])!==canon(r))pushLog('day',k,nd[k])}
+  else if(r){nd[k]=cp(r);base[k]=r}
+  else if(l&&(pn||first)){nd[k]=l;if(first&&has&&!pn)pushLog('day',k,l)}}
+ const M=new Map(rb.map(b=>[b.id,b]));if(first)for(const b of bodies)if(!M.has(b.id))pushLog('body',b.id,b);
+ for(const q of Q.get()){if(q.t==='l'&&q.k==='body')M.set(q.id,q.d);else if(q.t==='lx'&&q.k==='body')M.delete(q.id)}
+ days=nd;bodies=[...M.values()];saveDays();saveBodies();Base.put(b=>{b.d=base})};
+const loadBackupLogs=o=>{let n=0,m=0;for(const [k,d] of Object.entries(o.days||{})){if(!d||!Array.isArray(d.items))continue;days[k]=m3(undefined,days[k]||{date:k,items:[],supps:[]},d);saveDay(k);n++}
+ for(const b of o.bodies||[]){if(!b||!b.id)continue;bodies=bodies.filter(x=>x.id!==b.id);bodies.push(b);pushLog('body',b.id,b);m++}saveBodies();return[n,m]};
 const ensurePub=async()=>{const r=await SB.from('public_profiles').select('*').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;
  if(r.data)pub=r.data;else{const nn=(acct||'').split('@')[0].slice(0,12);const ins=await SB.from('public_profiles').insert({user_id:uid,nickname:nn}).select().single();if(ins.error)throw ins.error;pub=ins.data}ls.set('bk_pub',pub)};
-const afterSync=async first=>{try{await syncLogs(first)}catch(e){syncErr='식단·인바디 동기화: '+(e.message||e)}try{await ensurePub()}catch(e){}loadInbox()};
+const afterSync=async()=>{if(!uid)return;try{await ensurePub()}catch(e){}loadInbox()};
 
 // ---------- timer sound ----------
 let actx=null;const unlockAudio=()=>{try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}};
@@ -30,8 +37,9 @@ const loadFood=async()=>{if(!FOOD){const r=await fetch('data/food.json');FOOD=aw
 const loadSupps=async()=>{if(!SUPPS){const r=await fetch('data/supps.json');SUPPS=await r.json()}return SUPPS};
 const SRC=['음식','원재료','가공식품'];
 const servOf=x=>{const m=String(x[10]||'').match(/([\d.]+)\s*(g|ml)/i);return m?+m[1]:100};
+const ALIAS={'공기밥':'쌀밥','흰쌀밥':'쌀밥','흰밥':'쌀밥','계란':'달걀','계란후라이':'달걀후라이','계란찜':'달걀찜','계란말이':'달걀말이'};
 const searchFood=q=>{const t=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!t.length||!FOOD)return[];const out=[];
- for(let i=0;i<FOOD.length;i++){const x=FOOD[i];const h=(x[0]+' '+x[2]).toLowerCase();if(t.every(w=>h.includes(w))){const n=x[0].toLowerCase();out.push([i,(n===t.join(' ')?0:n.startsWith(t[0])?1:2)*10+(x[1]===2?3:x[1])+n.length/100])}}
+ for(let i=0;i<FOOD.length;i++){const x=FOOD[i];const h=(x[0]+' '+x[2]).toLowerCase();if(t.every(w=>h.includes(w)||ALIAS[w]&&h.includes(ALIAS[w]))){let n=x[0].toLowerCase();if(ALIAS[t[0]]&&n.startsWith(ALIAS[t[0]]))n=n.replace(ALIAS[t[0]],t[0]);out.push([i,(n===t.join(' ')||n.split('_')[0]===t.join(' ')?0:n.startsWith(t[0])?1:2)*10+(x[1]===2?3:x[1])+n.length/100])}}
  return out.sort((a,b)=>a[1]-b[1]).slice(0,40).map(a=>a[0])};
 const nutTarget=()=>{const n=profile.nut;if(!n||!n.kcal)return null;return n};
 const calcTarget=n=>{const w=+n.w,h=+n.h,a=+n.age;if(!(w&&h&&a))return null;const bmr=10*w+6.25*h-5*a+(n.sex==='f'?-161:5);const tdee=bmr*(+n.act||1.55);const kcal=Math.round(tdee*({cut:.8,keep:1,bulk:1.1}[n.goal]||1));const p=Math.round((+n.pkg||2)*w);const f=Math.round(kcal*.25/9);const c=Math.max(0,Math.round((kcal-p*4-f*9)/4));return{bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,c,f}};
@@ -79,7 +87,7 @@ const foodPanel=()=>{const box=document.getElementById('fpanel')||Object.assign(
    if(b.id==='fp-add'){const x=FOOD[foodPick],a=+box.querySelector('#fp-a').value||0,k=a/100;const d=dayOfD(foodDate);d.items.push({id:'f'+Date.now(),meal:foodMeal,n:x[0]+(x[2]?' ('+x[2]+')':''),amt:a,unit:x[3],kcal:r1(x[4]*k),p:r1((x[5]||0)*k),c:r1((x[7]||0)*k),f:r1((x[6]||0)*k)});saveDay(foodDate);close();return render()}
    if(b.id==='m-add'){const g=id=>+box.querySelector(id).value||0;const n=box.querySelector('#m-n').value.trim()||'직접 입력';const d=dayOfD(foodDate);d.items.push({id:'f'+Date.now(),meal:foodMeal,n,amt:1,unit:'회',kcal:g('#m-k'),p:g('#m-p'),c:g('#m-c'),f:g('#m-f')});saveDay(foodDate);close();return render()}};
  };
- draw();if(!FOOD)loadFood().then(draw).catch(()=>{})};
+ draw();if(!FOOD)loadFood().then(()=>{if(!manual)draw()}).catch(()=>{})};
 const targetView=()=>{const n=profile.nut||{};const lb=bodies.length?[...bodies].sort((a,b)=>a.date<b.date?1:-1)[0]:null;const w=n.w||(lb&&lb.w)||'';const c=calcTarget({...n,w});
  return`<div class="card"><p class="sm mute">Mifflin-St Jeor 공식으로 기초대사량을 구하고 활동량과 목표를 곱해 계산해요. 2~3주 체중 변화를 보고 ±100~200kcal씩 조정하세요.</p>
  <div class="grid2"><label class="f">성별<select id="n-sex"><option value="m"${n.sex!=='f'?' selected':''}>남성</option><option value="f"${n.sex==='f'?' selected':''}>여성</option></select></label><label class="f">나이<input id="n-age" type="number" inputmode="numeric" value="${esc(n.age||'')}"></label>
@@ -286,6 +294,7 @@ V.addEventListener('change',async ev=>{const t=ev.target;
  if(t.id==='bd-file'&&t.files[0]){const f=t.files[0];t.value='';bodyForm({},'사진에서 숫자를 읽는 중이에요… 처음에는 글자 인식 데이터를 받느라 30초쯤 걸릴 수 있어요.');
   try{const txt=await ocrImage(f);const o=parseInbody(txt);const n=Object.keys(o).filter(k=>k!=='date').length;bodyForm({...o,raw:txt},n?`${n}개 항목을 읽었어요. <b>저장하기 전에 결과지와 숫자를 꼭 비교해 주세요.</b>`:'숫자를 읽지 못했어요. 결과지가 화면에 꽉 차게, 밝은 곳에서 반듯하게 다시 찍거나 직접 입력해 주세요.')}catch(e){bodyForm({},'사진을 읽지 못했어요: '+esc(String(e&&e.message||e)))}}});
 function afterRender(){
+ if(tab==='me')for(const e of document.querySelectorAll('#view [id^="m-"]'))if('value' in e&&e.tagName!=='BUTTON')e.dataset.v=e.value;
  if(flash){const e=document.getElementById(flash.id);if(e)e.textContent=flash.s;flash=null}
  if(['social','home'].includes(tab)&&uid&&Date.now()-lastInbox>15000)loadInbox();
  if(tab==='history'&&uid){for(const b of document.querySelectorAll('#view .hist [data-del]')){const id=b.dataset.del;const l=myComments[id];if(!l||!l.length)continue;const box=b.closest('.hist');if(box.querySelector('.cmts'))continue;const d=document.createElement('div');d.className='cmts';d.innerHTML=l.map(c=>`<p class="sm cmt"><b>${esc(c.name)}</b> ${esc(c.body)}</p>`).join('');box.appendChild(d)}}
